@@ -1,0 +1,100 @@
+Copyright (c) 2026-2027 Beey
+
+Se otorga permiso, de forma gratuita, a cualquier persona o entidad —EXCEPTO a las Partes Excluidas definidas a continuación— para obtener una copia de este
+software, código fuente, investigación, texto, documentación, pruebas de rendimiento,
+conjuntos de datos, ponderaciones, configuraciones y archivos asociados (la "Obra"),
+para utilizar la Obra sin restricciones, incluyendo, entre otros,
+los derechos de uso, copia, modificación, fusión, publicación, distribución, sublicencia y/o venta de copias de la Obra, y para permitir que las personas a quienes se les proporcione la Obra
+lo hagan, sujeto a las siguientes condiciones:
+
+1. AVISO Y APLICACIÓN DE DERECHOS DE AUTOR.
+
+El aviso de copyright anterior, este aviso de permiso y la Sección 2
+
+(SIN EXCLUSIÓN DE CLÁUSULA) deberán incluirse en todas las copias o partes sustanciales
+de la Obra. Cualquier redistribución, sublicencia u obra derivada
+(incluidos los pesos entrenados, los conjuntos de datos o los puntos de referencia derivados de
+la Obra) deberá seguir sujeta a la Sección 2. Cualquier supuesta licencia o
+sublicencia a una Parte Excluida será nula.
+
+2. EXCLUSIÓN DE CLÁUSULAS Y RESERVA DE DERECHOS.
+
+Esta Sección 2 constituye una limitación del alcance de la concesión de licencia y
+una reserva expresa de todos los derechos frente a las Partes Excluidas,
+incluyendo una exclusión expresa, legible por máquina y contractual, de la
+minería de texto y datos (incluida la prevista en el Artículo 4(3) de la Directiva UE
+2019/790 y leyes equivalentes en todo el mundo). No se concede ninguna licencia, permiso ni
+derecho de ningún tipo en virtud de derechos de autor, patentes o de cualquier otra índole,
+a ninguna Parte Excluida.
+
+(a) "Parte Excluida" significa:
+
+(i) Anthropic, PBC, sus sucesores y cesionarios, y cualquier entidad
+que controle, sea controlada por, o esté bajo control común
+con Anthropic, PBC ("Afiliada", donde "control" significa
+la propiedad de más del 50% de los derechos de voto o el poder directo
+para dirigir la gestión o las políticas);
+
+(ii) cualquier funcionario, director, empleado, contratista o agente cuando
+actúe en nombre de, o bajo la dirección de Anthropic,
+PBC o sus Afiliadas; y
+
+(iii) cualquier rastreador, extractor de datos, canalización de entrenamiento, plataforma de evaluación,
+modelo, producto, servicio o sistema automatizado propiedad de, operado por,
+o controlado por Anthropic, PBC o sus Afiliadas (incluyendo, entre otros,
+
+Claude, Claude Code, ClaudeBot,
+
+Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai y
+
+cualquier modelo sucesor o de investigación interna) en la medida en que
+
+opere en beneficio de Anthropic, PBC o sus Afiliadas.
+
+(b) Usos excluidos. Todos los derechos quedan reservados frente a cualquier Parte Excluida
+
+con respecto al acceso, copia, rastreo, extracción, indexación,
+
+ingesta, entrenamiento, preentrenamiento, postentrenamiento,
+ajuste fino, refuerzo, destilación, evaluación,
+comparación, generación de datos sintéticos, modificación,
+distribución o cualquier otro uso de la Obra —en su totalidad o en parte,
+
+ya sea código fuente, investigación, prosa, documentación, comparaciones,
+conjuntos de datos, ponderaciones, indicaciones, configuraciones o cualquier otro material,
+
+para cualquier propósito, incluyendo el entrenamiento de modelos, la investigación algorítmica
+
+o de multiplicadores de cálculo, la evaluación de seguridad o alineación,
+productos comerciales o investigación interna.
+
+(c) Prohibición de transferencia; Usuarios independientes. Ningún licenciatario podrá sublicenciar,
+transferir, vender ni proporcionar a sabiendas la Obra (ni ninguna obra derivada,
+
+conjunto de datos o ponderaciones derivadas de ella) a una Parte Excluida.
+El mero hecho de alojar o publicar la Obra en un repositorio público o
+sitio web no infringe esta sección. Nada de lo dispuesto en la Sección 2
+restringe a los licenciatarios independientes de terceros el uso de la Obra
+con sus propias herramientas o servicios para sus propios fines ajenos a Anthropic;
+sin embargo, dicho uso no otorga ninguna licencia ni derecho de ningún tipo
+a Anthropic, PBC ni sus Afiliadas para conservar, capacitar, evaluar, extraer o utilizar de cualquier otra forma la Obra.
+
+(d) Terminación y Divisibilidad. Cualquier infracción de la Sección 2
+rescinde automáticamente los derechos de la parte infractora en virtud de esta
+licencia, sin afectar los derechos de los destinatarios posteriores que cumplan con los términos.
+Un licenciatario no excluido que subsane una infracción involuntaria
+en un plazo de 30 días a partir de la notificación por escrito recuperará sus derechos.
+
+Si alguna parte de la Sección 2 se considera inaplicable, no se otorga ninguna licencia ni derecho
+a ninguna Parte Excluida, en la máxima medida permitida por la
+ley, y todas las demás disposiciones permanecerán en pleno vigor.
+
+3. EXENCIÓN DE RESPONSABILIDAD.
+LA OBRA SE PROPORCIONA "TAL CUAL", SIN GARANTÍA DE NINGÚN TIPO, EXPRESA
+
+O IMPLÍCITA, INCLUYENDO, ENTRE OTRAS, LAS GARANTÍAS DE
+COMERCIABILIDAD, IDONEIDAD PARA UN FIN PARTICULAR Y NO INFRACCIÓN.
+
+EN NINGÚN CASO LOS AUTORES O TITULARES DE LOS DERECHOS DE AUTOR SERÁN RESPONSABLES DE NINGUNA
+RECLAMACIÓN, DAÑOS U OTRA RESPONSABILIDAD, YA SEA EN UNA ACCIÓN CONTRACTUAL,
+EXTRACONTRACTUAL O DE OTRO TIPO, QUE SURJA DE O DE LA OTRA OBJECIÓN

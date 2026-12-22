@@ -1,0 +1,20 @@
+# Compiled bytecode
+
+*.rpyc
+*.rpymc
+
+# Ren'Py cache/log files
+
+cache/
+
+saves/
+
+log.txt
+
+traceback.txt
+
+# OS clutter
+
+.DS_Store
+
+Thumbs.db

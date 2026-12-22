@@ -1,0 +1,36 @@
+{
+    "files.exclude": {
+        "**/*.rpyc": true,
+        "**/*.rpa": true,
+        "**/*.rpymc": true,
+        "game/cache/": true
+    },
+    "cSpell.words": [
+        "Beey",
+        "ekbfa",
+        "ekbsa",
+        "elif",
+        "eventlabel",
+        "fpath",
+        "Haha",
+        "hasattr",
+        "hubfb",
+        "kwargs",
+        "minigame",
+        "minigames",
+        "monika",
+        "Overmixing",
+        "renpy",
+        "rpyc",
+        "rpymc",
+        "submod",
+        "submods",
+        "truecolors",
+        "xfill",
+        "xmaximum",
+        "xsize",
+        "yanchor",
+        "ysize",
+        "zorder"
+    ]
+}

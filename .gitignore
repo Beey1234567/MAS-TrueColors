@@ -18,3 +18,7 @@ traceback.txt
 .DS_Store
 
 Thumbs.db
+
+# VSCode configuration
+
+.vscode/

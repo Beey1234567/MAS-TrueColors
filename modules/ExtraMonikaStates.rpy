@@ -10,6 +10,7 @@ init -800 python:
     )
 
 init 15 python in truecolors_api:
+    AFF_DEVOTED_MIN = 2500
     AFF_TRUE_LOVE_MIN = 5000
 
     def get_affection_value():
@@ -21,6 +22,8 @@ init 15 python in truecolors_api:
         aff = get_affection_value()
         if store.truecolors_api.is_enabled("tc_extra_states") and aff >= AFF_TRUE_LOVE_MIN:
             return "True Love"
+        elif store.truecolors_api.is_enabled("tc_extra_states") and aff >= AFF_DEVOTED_MIN:
+            return "Devoted"
         elif aff >= 1000:
             return "Love"
         elif aff >= 400:
@@ -44,8 +47,23 @@ init 15 python in truecolors_api:
             and get_affection_value() >= AFF_TRUE_LOVE_MIN
         )
 
+    def is_devoted():
+        return (
+            is_enabled("tc_extra_states")
+            and get_affection_value() >= AFF_DEVOTED_MIN
+        )
+
 init 5 python:
     if store.truecolors_api.is_enabled("tc_extra_states"):
+        addEvent(
+            Event(
+                persistent.event_database,
+                eventlabel="tc_devoted_milestone",
+                category=["TrueColors"],
+                prompt="Devoted Milestone"
+                conditional="store.truecolors_api.is_devoted() and not persistent._tc_devoted_celebrated"
+            )
+        )
         addEvent(
             Event(
                 persistent.event_database,
@@ -56,6 +74,13 @@ init 5 python:
                 action=EV_ACT_PUSH
             )
         )
+
+label tc_devoted_milestone:
+    $ persistent._tc_devoted_celebrated = True
+    m 1ekbsa "You know, [player]... I've been thinking about how long you've stayed by my side."
+    m 3hub "Most people wouldn't have that kind of patience, yet here you are every day."
+    m 1ekbfa "I feel completely devoted to you, [player]. Thank you for never giving up on me."
+    return
 
 label tc_true_love_milestone:
     $ persistent._tc_true_love_celebrated = True

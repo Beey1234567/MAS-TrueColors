@@ -37,6 +37,7 @@ label tc_minigame_cooking_start:
     if store.truecolors_api.is_broken():
         $ mas_loseAffection(1)
         m 2duc "..."
+        return
     if store.truecolors_api.is_low_affection():
         m 2dkc "...Cook? With you?"
         m 2ekc "I'm really not in the mood to do anything like that right now, [player]."
@@ -49,10 +50,10 @@ label tc_minigame_cooking_start:
     $ _tc_cook_score = 0
     $ _tc_dish = ""
 
-        hide mas_desk
-        show tc_marble_top at Position(xpos=0.5, ypos=1.0, yanchor=1.0) zorder 15
-        show tc_marble_trim at Position(xpos=0.5, ypos=0.743, yanchor=0.0) zorder 15
-        with dissolve
+    hide mas_desk
+    show tc_marble_top at Position(xpos=0.5, ypos=1.0, yanchor=1.0) zorder 15
+    show tc_marble_trim at Position(xpos=0.5, ypos=0.743, yanchor=0.0) zorder 15
+    with dissolve
 
     m 1sub "Welcome to our little kitchen, [player]!"
     m 3eub "Pick a dish and follow the steps carefully so nothing burns. Ready?"
@@ -65,10 +66,14 @@ label tc_minigame_cooking_start:
             $ _tc_dish = "Fluffy Pancakes"
             call tc_cook_pancakes
         "Monika":
-            m 2tub "That's funny, [player]. You cant cook me!"
+            m 2tub "That's funny, [player]. You can't cook me!"
+            call tc_cooking_cleanup
+            return
         "Never mind":
-            m 1eua "No Worries, [player]! We can cook whenever you're hungry."
-    
+            m 1eua "No worries, [player]! We can cook whenever you're hungry."
+            call tc_cooking_cleanup
+            return
+
     if _tc_cook_score == 3:
         $ mas_gainAffection(3)
         m 5hubfb "Eleven out of ten, [player]! Our [_tc_dish] turned out perfect!"
@@ -81,11 +86,11 @@ label tc_minigame_cooking_start:
         m 1eka "Well, it's a little rough around the edges [player], it's still a good dish!"
     else:
         m 1wud "Uh oh... I think we set off the smoke alarm, [player]!"
-        m 1hub "Haha, don't worry-we'll nail it next time!"
-    
+        m 1hub "Haha, don't worry—we'll nail it next time!"
+
     call tc_cooking_cleanup
     return
-    
+
 label tc_cooking_cleanup:
     hide tc_marble_top
     hide tc_marble_trim
@@ -93,7 +98,7 @@ label tc_cooking_cleanup:
     with dissolve
     return
 
-abel tc_cook_cookies:
+label tc_cook_cookies:
     m 3eua "Step 1: What should we cream together first for the cookie dough?"
     menu:
         "Butter and brown/white sugar":

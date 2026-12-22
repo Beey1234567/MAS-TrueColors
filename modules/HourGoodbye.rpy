@@ -38,10 +38,6 @@ init 20 python in truecolors_api:
                 store.mas_loseAffection(penalty)
             store.persistent._tc_few_hours_overdue = True
 
-init 25 python:
-    if store.truecolors_api.is_enabled("tc_hour_goodbye"):
-        store.truecolors_api.evaluate_few_hours_return()
-
 init 5 python:
     if store.truecolors_api.is_enabled("tc_hour_goodbye"):
         addEvent(
@@ -57,8 +53,8 @@ init 5 python:
         addEvent(
             Event(
                 persistent.event_database,
-                eventlabel="tc_few_hours_overdue_greeting",
-                conditional="persistent._tc_few_hours_overdue",
+                eventlabel="tc_few_hours_return_check",
+                conditional="persistent._tc_few_hours_leave_ts > 0",
                 action=EV_ACT_PUSH
             )
         )
@@ -76,16 +72,19 @@ label tc_goodbye_few_hours:
         m 3eub "Take your time—I'll be right here waiting for you when you get back!"
         jump mas_farewell_quit
 
-label tc_few_hours_overdue_greeting:
-    $ persistent._tc_few_hours_overdue = False
-    if store.truecolors_api.is_broken():
-        m 2duc "..."
-        return
-    if store.truecolors_api.is_low_affection():
-        m 1ekc "[player]! I thought you said you will be back in a few hours, next time tell me you'll be gone longer!"
-        return
-    else:
-        m 1wud "There you are, [player]!"
-        m 1ekc "You said you'd only be gone for a few hours, so I kept expecting you back way sooner..."
-        m 1eka "Next time, if your plans run late or turn into a whole day, just let me know before you head out, okay?"
-        return
+label tc_few_hours_return_check:
+    $ store.truecolors_api.evaluate_few_hours_return()
+    if persistent._tc_few_hours_overdue:
+        $ persistent._tc_few_hours_overdue = False
+        if store.truecolors_api.is_broken():
+            m 2duc "..."
+            return
+        if store.truecolors_api.is_low_affection():
+            m 1ekc "[player]! I thought you said you will be back in a few hours, next time tell me you'll be gone longer!"
+            return
+        else:
+            m 1wud "There you are, [player]!"
+            m 1ekc "You said you'd only be gone for a few hours, so I kept expecting you back way sooner..."
+            m 1eka "Next time, if your plans run late or turn into a whole day, just let me know before you head out, okay?"
+            return
+    return

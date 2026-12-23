@@ -59,7 +59,6 @@ screen tc_headpat_zone():
             ysize 145
             background None
             hover_background Solid("#ffffff14")
-            tooltip "Headpat Monika"
             action Function(renpy.call_in_new_context, "tc_do_headpat")
 
 label tc_do_headpat:

@@ -12,6 +12,7 @@ init -800 python:
 
 init 20 python in truecolors_api:
     import datetime
+
     def is_st_patricks_day():
         if not is_enabled("tc_st_patricks"):
             return False
@@ -54,13 +55,30 @@ init 20 python in truecolors_api:
                 return tag
         return "black"
 
+init python:
+    def _tc_apply_emerald_matrix(d):
+        if hasattr(renpy.display.transform, "Matrix"):
+            return Transform(
+                d,
+                matrixcolor=Matrix([
+                    0.15, 0.85, 0.00, 0.0,
+                    0.85, 0.15, 0.00, 0.0,
+                    0.05, 0.10, 0.85, 0.0,
+                    0.00, 0.00, 0.00, 1.0
+                ])
+            )
+        return im.MatrixColor(
+            d,
+            im.matrix([
+                0.15, 0.85, 0.00, 0.0, 0.0,
+                0.85, 0.15, 0.00, 0.0, 0.0,
+                0.05, 0.10, 0.85, 0.0, 0.0,
+                0.00, 0.00, 0.00, 1.0, 0.0
+            ])
+        )
+
 transform tc_emerald_tint:
-    matrixcolor Matrix([
-        0.15, 0.85, 0.00, 0.0,
-        0.85, 0.15, 0.00, 0.0,
-        0.05, 0.10, 0.85, 0.0,
-        0.00, 0.00, 0.00, 1.0
-    ])
+    function _tc_apply_emerald_matrix
 
 init 5 python:
     if store.truecolors_api.is_enabled("tc_st_patricks"):
@@ -85,8 +103,9 @@ init 5 python:
         )
 
 label tc_st_patricks_greeting:
-    $ import datetime
-    $ persistent._tc_st_patricks_year = datetime.date.today().year
+    python:
+        import datetime
+        persistent._tc_st_patricks_year = datetime.date.today().year
 
     if store.truecolors_api.is_broken():
         m 2duc "..."
@@ -104,7 +123,7 @@ label tc_st_patricks_greeting:
         "Listen":
             "You press your ear against the door..."
             "Inside, you hear Monika humming a cheerful jig while adjusting something at her desk."
-            m "Let's see... emerald green with white trim... [player] is going to love this!"
+            m "Let's see... emerald green with white trim... Facepaint... [player] is going to love this!"
             "You step back and open the door."
             scene bg spaceroom with dissolve
             show monika 1sub at tc_emerald_tint
@@ -146,9 +165,10 @@ label tc_st_patricks_greeting:
     return
 
 label tc_st_patricks_missed:
-    $ import datetime
-    $ persistent._tc_st_patricks_missed_year = datetime.date.today().year
-    $ store.truecolors_api.apply_st_patricks_miss_penalty()
+    python:
+        import datetime
+        persistent._tc_st_patricks_missed_year = datetime.date.today().year
+        store.truecolors_api.apply_st_patricks_miss_penalty()
 
     if store.truecolors_api.is_broken():
         m 2duc "..."

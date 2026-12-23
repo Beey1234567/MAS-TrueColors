@@ -1,0 +1,39 @@
+name: Mark Stale Issues and PRs
+
+on:
+    schedule:
+        - cron: "0 17 * * *"
+    workflow_dispatch:
+    
+permissions:
+    issues: write
+    pull-requests: write
+
+jobs:
+    stale:
+        runs-on: ubuntu-latest
+        steps:
+          - name: Check for stale issues and pull requests
+            uses: actions/stale@v9
+            with:
+              repo-token: ${{ secrets.GITHUB_TOKEN }}
+              days-before-stale: 30
+              days-before-close: 7
+              stale-issue-label: "stale"
+              stale-pr-label: "stale"
+              exempt-issue-labels: "pinned,security,bug"
+              exempt-pr-labels: "pinned,work-in-progress"
+              stale-issue-message: >
+                This issue has been automatically marked as stale because it has not had
+                recent activity for 30 days. It will be closed in 7 days if no further
+                activity occurs—feel free to comment if it is still relevant!
+              stale-pr-message: >
+                This pull request has been automatically marked as stale because it has not
+                had recent activity for 30 days. It will be closed in 7 days if no further
+                activity occurs.
+              close-issue-message: >
+                Closing this issue due to inactivity. Feel free to reopen it or open a new
+                one if you still need help!
+              close-pr-message: >
+                Closing this pull request due to inactivity. Feel free to reopen it whenever
+                you're ready to continue!

@@ -1,5 +1,9 @@
 # True Colors
 
+[![License: MITNOOA-1.0](https://img.shields.io/badge/License-MITNOOA--1.0-red.svg)](https://github.com/Beey1234567/mitnooa/blob/main/LICENSE)
+
+**NOTE**: TrueColors is open-source just follow the license.
+
 The most expansive mod for **monika: afterstory**
 
 ## Specific features

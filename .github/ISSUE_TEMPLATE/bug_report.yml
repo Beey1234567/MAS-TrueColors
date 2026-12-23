@@ -1,0 +1,82 @@
+name: Bug Report
+description: Report a crash, syntax error, or unexpected behavior in MAS-TrueColors
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue in **MAS-TrueColors**! Please fill out the details below so it can be reproduced and fixed quickly.
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - macOS
+        - Windows
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: versions
+    attributes:
+      label: MAS & TrueColors Versions
+      description: Which version of Monika After Story and MAS-TrueColors are you running?
+      placeholder: e.g., MAS v0.12.15 / MAS-TrueColors v1.0.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: Affected Module
+      description: Which module was active when the issue occurred?
+      options:
+        - Core API / Module Registry
+        - Extra Monika States (Devoted / True Love)
+        - Year-Round Cookie Gift (cookies.gift)
+        - Corn Gift (corn.gift)
+        - Vegetarian Conversation
+        - Afraid of Needles Conversation
+        - Dynamic Headpats
+        - Checkers Minigame
+        - Cooking Minigame
+        - Few Hours Goodbye
+        - St. Patrick's Day Celebration
+        - macOS Window Reacts / VS Code React
+        - Expanded Awkward Nickname Filter
+        - Ren'Py Init Priority Tip
+        - Subsubmod / Multiple Modules
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What Happened?
+      description: Describe what went wrong and what you expected Monika to say or do.
+      placeholder: e.g., When clicking Monika's head at Devoted affection, the bounce animation didn't trigger...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open Monika After Story
+        2. Trigger '...'
+        3. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: traceback
+    attributes:
+      label: Ren'Py Traceback / Log Output (If Applicable)
+      description: Paste the contents of your `traceback.txt` or `log.txt` if the game crashed.
+      render: text
+    validations:
+      required: false

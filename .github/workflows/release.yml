@@ -1,0 +1,29 @@
+name: Release Submod Zip
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package clean submod archive
+        run: |
+          mkdir -p dist/MAS-TrueColors
+          rsync -av --exclude='.git' --exclude='.github' --exclude='dist' --exclude='*.rpyc' --exclude='*.rpymc' ./ dist/MAS-TrueColors/
+          cd dist
+          zip -r "MAS-TrueColors-${GITHUB_REF_NAME}.zip" MAS-TrueColors
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/MAS-TrueColors-${{ github.ref_name }}.zip
+          generate_release_notes: true

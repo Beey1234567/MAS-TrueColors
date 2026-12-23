@@ -1,0 +1,28 @@
+submod-module:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "modules/**/*.rpy"
+          - "*.rpy"
+
+subsubmods:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "subsubmods/**"
+
+window-reacts:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "modules/AppChecks/**"
+          - "**/*WindowReact*.rpy"
+          - "**/*VSCode*.rpy"
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.md"
+          - "LICENSE"
+
+ci-config:
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/**"

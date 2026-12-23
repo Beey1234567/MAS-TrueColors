@@ -1,0 +1,29 @@
+{
+  "projectName": "MAS-TrueColors",
+  "projectOwner": "Beey1234567",
+  "repoType": "github",
+  "repoHost": "https://github.com",
+  "files": [
+    "README.md"
+  ],
+  "imageSize": 100,
+  "commit": true,
+  "commitType": "docs",
+  "commitConvention": "angular",
+  "contributors": [
+    {
+      "login": "Beey1234567",
+      "name": "Beey",
+      "avatar_url": "https://githubusercontent.com",
+      "profile": "https://github.com",
+      "contributions": [
+        "code",
+        "design",
+        "ideas",
+        "maintenance"
+      ]
+    }
+  ],
+  "contributorsPerLine": 7,
+  "skipCi": true
+}

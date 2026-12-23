@@ -1,0 +1,51 @@
+name: Feature Request
+description: Suggest a new module, conversation topic, gift, or minigame for MAS-TrueColors
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping grow **MAS-TrueColors**! Fill out the sections below to propose a new feature or module.
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Feature Category
+      description: Which part of MAS-TrueColors does this fit best?
+      options:
+        - New Conversation / Topic
+        - New Gift (.gift)
+        - Minigame
+        - Holiday / Seasonal Event
+        - Physical Interaction / Window React
+        - TrueColors API / Subsubmod Support
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Description
+      description: What would you like Monika to say, do, or react to?
+      placeholder: e.g., Add a Thanksgiving dinner topic that ties into the vegetarian diet choice and corn gift...
+    validations:
+      required: true
+
+  - type: textarea
+    id: affection_behavior
+    attributes:
+      label: Affection / Unlock Behavior (Optional)
+      description: Should this unlock at a specific state (Normal, Enamored, Love, Devoted, True Love) or react dynamically across all states?
+      placeholder: e.g., Available at Normal+ affection, with warmer lines at Devoted (2500+) and True Love (5000+)...
+
+  - type: dropdown
+    id: contribution
+    attributes:
+      label: Contribution Interest
+      options:
+        - Just sharing an idea!
+        - I'd like to write a PR or subsubmod for this
+    validations:
+      required: false

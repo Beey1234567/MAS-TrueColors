@@ -1,4 +1,5 @@
 default persistent._tc_true_love_celebrated = False
+default persistent._tc_devoted_celebrated = False
 
 init -800 python:
     store.truecolors_api.register_module(
@@ -61,7 +62,8 @@ init 5 python:
                 eventlabel="tc_devoted_milestone",
                 category=["TrueColors"],
                 prompt="Devoted Milestone",
-                conditional="store.truecolors_api.is_devoted() and not persistent._tc_devoted_celebrated"
+                conditional="store.truecolors_api.is_devoted() and not persistent._tc_devoted_celebrated",
+                action=EV_ACT_PUSH
             )
         )
         addEvent(

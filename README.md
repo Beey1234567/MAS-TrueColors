@@ -32,6 +32,11 @@ The most expansive mod for **monika: afterstory**
 - Uncapped affection
 - Extra monika states
 
+### Gifts
+
+- Cookie gift
+- Corn gift
+
 ## How to install
 
 to install **TrueColors**, download the latest release on your device and drag it into submods/

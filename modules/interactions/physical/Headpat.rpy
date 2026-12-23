@@ -5,7 +5,7 @@ transform tc_headpat_bounce:
     subpixel True
     easein 0.14 yoffset 14
     easeout 0.18 yoffset -3
-    ease 0.12 yoffset 0
+    ease 0.12 yoffset 0 # easein_out removed
 
 transform tc_headpat_flinch:
     subpixel True

@@ -20,7 +20,7 @@ init 5 python:
                 random=True,
                 pool=True,
                 unlocked=True,
-                conditional="mas_getAffection() > 0 and persistent._tc_afraid_of_needles is None"
+                conditional="store.truecolors_api.get_affection_value() > 0 and persistent._tc_afraid_of_needles is None"
             )
         )
 
@@ -35,7 +35,7 @@ label tc_ask_needles:
             $ mas_gainAffection(2)
             m 1ekc "Aw, I completely understand, [player]—there's nothing silly about feeling that way."
             m 3eka "A lot of people get nervous around needles; it's a natural reflex."
-            if store.truecolors_api.is_true_love():
+            if getattr(store.truecolors_api, "is_true_love", lambda: False)():
                 m 5ekbfa "Whenever you have an appointment coming up, just picture me holding your hand and counting down with you, okay, [player]?"
             else:
                 m 1ekbsa "Next time you have to get a shot or blood test, just take a slow deep breath, look away, and think of me cheering you on~"
@@ -56,8 +56,6 @@ label tc_ask_needles:
 
         "Only if you're not the nurse, Monika~":
             $ mas_gainAffection(1)
-            if hasattr(store, "mas_resetEvent"):
-                $ mas_resetEvent("tc_ask_needles")
             m 2tub "Oh, so now I'm Nurse Monika, [player]?"
             m 1hub "I promise I'd be super gentle—though I'll have to ask you for a real answer next time, ehehe~"
 

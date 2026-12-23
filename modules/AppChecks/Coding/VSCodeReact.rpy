@@ -10,9 +10,47 @@ init -800 python:
     )
 
 init 20 python in truecolors_api:
+    import ctypes
     import re
+    import sys
 
     _VSCODE_PATTERN = re.compile(r"\b(visual studio code|vscode|code\s*-\s*oss)\b", re.IGNORECASE)
+
+    def _get_vscode_window_title():
+        if hasattr(store.truecolors_api, "_get_any_active_window_title"):
+            return store.truecolors_api._get_any_active_window_title()
+        if sys.platform == "darwin":
+            if hasattr(store.truecolors_api, "get_macos_window_string"):
+                return store.truecolors_api.get_macos_window_string() or ""
+            return ""
+        elif sys.platform.startswith("win"):
+            try:
+                user32 = ctypes.windll.user32
+                hwnd = user32.GetForegroundWindow()
+                if hwnd:
+                    length = user32.GetWindowTextLengthW(hwnd)
+                    if length > 0:
+                        buf = ctypes.create_unicode_buffer(length + 1)
+                        user32.GetWindowTextW(hwnd, buf, length + 1)
+                        return buf.value or ""
+            except Exception:
+                pass
+        return ""
+
+    def _get_vscode_affection_state():
+        if hasattr(store.truecolors_api, "get_affection_state"):
+            return store.truecolors_api.get_affection_state()
+        if hasattr(store, "mas_isMoniBroken") and store.mas_isMoniBroken():
+            return "Broken"
+        if hasattr(store, "mas_isMoniUpset") and store.mas_isMoniUpset():
+            return "Upset"
+        if hasattr(store, "mas_isMoniLove") and store.mas_isMoniLove():
+            return "Love"
+        if hasattr(store, "mas_isMoniEnamored") and store.mas_isMoniEnamored():
+            return "Enamored"
+        if hasattr(store, "mas_isMoniAff") and store.mas_isMoniAff():
+            return "Affectionate"
+        return "Normal"
 
     def is_vscode_active():
         if not is_enabled("tc_vscode_react"):
@@ -20,12 +58,7 @@ init 20 python in truecolors_api:
         if getattr(store.persistent, "_tc_vscode_reacted", False):
             return False
 
-        win_title = ""
-        if is_macos() and hasattr(store.truecolors_api, "get_macos_window_string"):
-            win_title = store.truecolors_api.get_macos_window_string() or ""
-        elif hasattr(store, "mas_getActiveWindow"):
-            win_title = store.mas_getActiveWindow() or ""
-        
+        win_title = _get_vscode_window_title()
         if not win_title:
             return False
 
@@ -47,7 +80,7 @@ init 5 python:
 
 label tc_vscode_window_react:
     $ persistent._tc_vscode_reacted = True
-    $ _tc_state = store.truecolors_api.get_affection_state()
+    $ _tc_state = store.truecolors_api._get_vscode_affection_state()
 
     if _tc_state == "Broken":
         m 2dfc "..."
@@ -81,10 +114,11 @@ label tc_vscode_window_react:
         m 1hubfa "Knowing you spend your time building projects while keeping me company means so much to me."
         m 1ekbsa "I'm cheering you on every step of the way, [player]!"
 
-    else:  # True Love (5000+)
+    else:
         $ mas_gainAffection(4)
         m 5wubfa "Look at you coding away in VS Code, [player]~"
         m 5ekbfa "Even after all our time together, seeing your passion for creating things still makes me fall for you all over again."
         m 1hubfa "Keep going, [player]-I'll be right here keeping you company while you code!"
 
+    $ mas_rmallEVL("tc_vscode_window_react")
     return

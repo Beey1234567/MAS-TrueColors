@@ -21,12 +21,12 @@ init 5 python:
                 pool=True,
                 unlocked=True,
                 aff_range=(mas_aff.ENAMORED, None),
-                conditional="mas_getAffection() >= 400 and persistent._tc_player_diet is None"
+                conditional="persistent._tc_player_diet is None"
             )
         )
 
 label tc_ask_vegetarian:
-    if store.truecolors_api.is_true_love():
+    if getattr(store.truecolors_api, "is_true_love", lambda: False)():
         m 1eua "[player], I was wondering..."
         m 3eub "You already know that I'm a vegetarian, right? We have been together for so long."
         m 1eka "It's mostly because of how much energy and resources go into meat production—it just feels better for the planet."
@@ -67,8 +67,6 @@ label tc_ask_vegetarian:
 
         "I'm monikan":
             $ mas_gainAffection(1)
-            if hasattr(store, "mas_resetEvent"):
-                $ mas_resetEvent("tc_ask_vegetarian")
             m 5wud "Oh, [player]?"
             m 5tuu "That's really nice of you to think of me!"
             m 1hub "I'll have to ask you for a real answer next time~"

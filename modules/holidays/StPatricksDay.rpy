@@ -7,7 +7,7 @@ init -800 python:
         name="St. Patrick's Day Celebration",
         author="beey",
         version="1.0.0",
-        description="Celebrates St. Patrick's day with monika."
+        description="Celebrates St. Patrick's Day with Monika."
     )
 
 init 20 python in truecolors_api:
@@ -42,7 +42,12 @@ init 20 python in truecolors_api:
         return True
 
     def apply_st_patricks_miss_penalty():
-        aff = get_affection_value()
+        if hasattr(store.truecolors_api, "get_affection_value"):
+            aff = get_affection_value()
+        elif hasattr(store, "mas_affection") and hasattr(store.mas_affection, "_get_affection"):
+            aff = store.mas_affection._get_affection()
+        else:
+            aff = 0
         pct_loss = int(max(0, aff) * 0.05)
         total_loss = 10 + pct_loss
         if hasattr(store, "mas_loseAffection"):
@@ -55,30 +60,20 @@ init 20 python in truecolors_api:
                 return tag
         return "black"
 
-init python:
-    def _tc_apply_emerald_matrix(d):
-        if hasattr(renpy.display.transform, "Matrix"):
-            return Transform(
-                d,
-                matrixcolor=Matrix([
-                    0.15, 0.85, 0.00, 0.0,
-                    0.85, 0.15, 0.00, 0.0,
-                    0.05, 0.10, 0.85, 0.0,
-                    0.00, 0.00, 0.00, 1.0
-                ])
-            )
-        return im.MatrixColor(
-            d,
-            im.matrix([
-                0.15, 0.85, 0.00, 0.0, 0.0,
-                0.85, 0.15, 0.00, 0.0, 0.0,
-                0.05, 0.10, 0.85, 0.0, 0.0,
-                0.00, 0.00, 0.00, 1.0, 0.0
-            ])
-        )
+    def restore_spaceroom():
+        if hasattr(store, "mas_display_spaceroom"):
+            store.mas_display_spaceroom()
+        else:
+            renpy.scene()
+            renpy.show("bg spaceroom")
 
 transform tc_emerald_tint:
-    function _tc_apply_emerald_matrix
+    matrixcolor Matrix([
+        0.15, 0.85, 0.00, 0.0,
+        0.85, 0.15, 0.00, 0.0,
+        0.05, 0.10, 0.85, 0.0,
+        0.00, 0.00, 0.00, 1.0
+    ])
 
 init 5 python:
     if store.truecolors_api.is_enabled("tc_st_patricks"):
@@ -91,7 +86,8 @@ init 5 python:
                 unlocked=True,
                 conditional="store.truecolors_api.should_trigger_st_patricks()",
                 action=EV_ACT_PUSH
-            )
+            ),
+            code="GRE"
         )
         addEvent(
             Event(
@@ -99,7 +95,8 @@ init 5 python:
                 eventlabel="tc_st_patricks_missed",
                 conditional="store.truecolors_api.should_trigger_st_patricks_missed()",
                 action=EV_ACT_PUSH
-            )
+            ),
+            code="GRE"
         )
 
 label tc_st_patricks_greeting:
@@ -107,10 +104,10 @@ label tc_st_patricks_greeting:
         import datetime
         persistent._tc_st_patricks_year = datetime.date.today().year
 
-    if store.truecolors_api.is_broken():
+    if mas_isMoniBroken():
         m 2duc "..."
         return
-    elif store.truecolors_api.is_low_affection():
+    elif mas_isMoniLow():
         m 1ekc "Happy St. Patrick's Day!"
         return
 
@@ -125,27 +122,30 @@ label tc_st_patricks_greeting:
             "Inside, you hear Monika humming a cheerful jig while adjusting something at her desk."
             m "Let's see... emerald green with white trim... Facepaint... [player] is going to love this!"
             "You step back and open the door."
-            scene bg spaceroom with dissolve
-            show monika 1sub at tc_emerald_tint
+            $ store.truecolors_api.restore_spaceroom()
+            with dissolve
+            show monika 1sub at t11, tc_emerald_tint
             m 1wud "Oh! [player], how long were you standing outside?!"
             m 2rksdlb "I was trying to keep my St. Patrick's Day outfit a surprise, ehehe~"
 
         "Gently open the door":
             "You slowly turn the handle and gently push the door open..."
-            scene bg spaceroom with dissolve
-            show monika 1wud
+            $ store.truecolors_api.restore_spaceroom()
+            with dissolve
+            show monika 1wud at t11
             $ mas_loseAffection(1)
             m 1wud "E-Eh?! [player]!"
             m 3hub "You caught me before I finished putting on my St. Patrick's Day outfit!"
             m 1ekbsa "I'm sure you'll love the outfit~"
-            show monika 1wud at tc_emerald_tint
+            show monika 1wud at t11, tc_emerald_tint
 
         "Knock":
             "You knock three times on the door."
             m "Coming! Just a second, [player]!"
             "A moment later, the door swings open."
-            scene bg spaceroom with dissolve
-            show monika 3hub at tc_emerald_tint
+            $ store.truecolors_api.restore_spaceroom()
+            with dissolve
+            show monika 3hub at t11, tc_emerald_tint
             m 3hub "Happy St. Patrick's Day, [player]! Right on time!"
 
     m 3eub "I tweaked the colors on my winter dress so I wouldn't get pinched today—emerald green with crisp white trim!"
@@ -162,6 +162,7 @@ label tc_st_patricks_greeting:
             $ mas_gainAffection(1)
             m 2tub "Better than a four-leaf clover, right, [player]? Ehehe~"
 
+    show monika at t11
     return
 
 label tc_st_patricks_missed:
@@ -170,10 +171,10 @@ label tc_st_patricks_missed:
         persistent._tc_st_patricks_missed_year = datetime.date.today().year
         store.truecolors_api.apply_st_patricks_miss_penalty()
 
-    if store.truecolors_api.is_broken():
+    if mas_isMoniBroken():
         m 2duc "..."
         return
-    elif store.truecolors_api.is_low_affection():
+    elif mas_isMoniLow():
         m 2dkc "St. Patrick's Day already came and went..."
         m 2ekc "Where were you, [player]?"
         return

@@ -4,7 +4,7 @@ init -800 python:
         name="macOS Window Reacts",
         author="Beey",
         version="1.0.0",
-        description="Enables native MAS window reactions on macOS with 18+ birthdate verification."
+        description="Enables window title reactions on macOS using a non-blocking background check."
     )
 
 init 20 python in truecolors_api:
@@ -15,8 +15,8 @@ init 20 python in truecolors_api:
     import time
     import threading
 
-    _last_mac_poll_ts = 0.0
-    _cached_mac_window = ("", "")
+    _cached_mac_window = ""
+    _poller_started = False
     _ADULT_PATTERN = re.compile(r"\b(rule\s*34|r34|nsfw|hentai)\b", re.IGNORECASE)
 
     def is_macos():
@@ -30,16 +30,7 @@ init 20 python in truecolors_api:
         age = (today.year - bday.year) - ((today.month, today.day) < (bday.month, bday.day))
         return age >= 18
 
-    def get_macos_active_window(min_interval=10.0):
-        global _last_mac_poll_ts, _cached_mac_window
-        if not is_macos() or not is_enabled("tc_mac_window_react"):
-            return ("", "")
-
-        now = time.time()
-        if (now - _last_mac_poll_ts) < min_interval:
-            return _cached_mac_window
-        _last_mac_poll_ts = now
-
+    def _query_osascript_window():
         script = (
             'tell application "System Events"\n'
             '    set frontProc to first application process whose frontmost is true\n'
@@ -63,49 +54,47 @@ init 20 python in truecolors_api:
                 out, _ = proc.communicate()
             finally:
                 timer.cancel()
+
             if proc.returncode == 0 and out:
                 decoded = out.decode("utf-8", errors="ignore").strip()
                 if "||" in decoded:
                     app_name, win_title = decoded.split("||", 1)
-                    _cached_mac_window = (app_name.strip(), win_title.strip())
-                    return _cached_mac_window
+                    app_name = app_name.strip()
+                    win_title = win_title.strip()
+                    if win_title and app_name:
+                        return "{0} - {1}".format(win_title, app_name)
+                    return win_title or app_name
         except Exception:
             pass
+        return ""
 
-        return _cached_mac_window
+    def _mac_window_poll_worker():
+        global _cached_mac_window
+        while True:
+            time.sleep(10.0)
+            if not is_enabled("tc_mac_window_react"):
+                continue
+            combined = _query_osascript_window()
+            if not combined:
+                continue
+            if not is_player_adult() and _ADULT_PATTERN.search(combined):
+                _cached_mac_window = ""
+                continue
+            _cached_mac_window = combined
+
+    def start_mac_window_poller():
+        global _poller_started
+        if _poller_started or not is_macos():
+            return
+        _poller_started = True
+        t = threading.Thread(target=_mac_window_poll_worker, daemon=True)
+        t.start()
 
     def get_macos_window_string():
-        app_name, win_title = get_macos_active_window()
-        combined = "{0} - {1}".format(win_title, app_name) if (win_title and app_name) else (win_title or app_name)
-        if not combined:
-            return ""
-        # Suppress adult-themed window triggers unless player's entered birthdate is confirmed 18+
-        if not is_player_adult() and _ADULT_PATTERN.search(combined):
-            return ""
-        return combined
+        return _cached_mac_window
 
-init 10 python:
+init 999 python:
     if store.truecolors_api.is_macos() and store.truecolors_api.is_enabled("tc_mac_window_react"):
-        # Hook base MAS's active window getter so all native window reacts (Duolingo, etc.) work on macOS
-        if hasattr(store, "mas_getActiveWindow"):
-            _orig_mas_getActiveWindow = store.mas_getActiveWindow
-
-            def _tc_mac_getActiveWindow():
-                win = store.truecolors_api.get_macos_window_string()
-                if win:
-                    return win
-                return _orig_mas_getActiveWindow()
-
-            store.mas_getActiveWindow = _tc_mac_getActiveWindow
-
-        # Also hook mas_win_reacts if your MAS build routes window title polling through that sub-store
-        if hasattr(store, "mas_win_reacts") and hasattr(store.mas_win_reacts, "get_active_window"):
-            _orig_wr_get_active = store.mas_win_reacts.get_active_window
-
-            def _tc_mac_wr_get_active():
-                win = store.truecolors_api.get_macos_window_string()
-                if win:
-                    return win
-                return _orig_wr_get_active()
-
-            store.mas_win_reacts.get_active_window = _tc_mac_wr_get_active
+        store.truecolors_api.start_mac_window_poller()
+        if hasattr(store, "mas_windowreacts"):
+            store.mas_windowreacts._get_active_window_title = store.truecolors_api.get_macos_window_string

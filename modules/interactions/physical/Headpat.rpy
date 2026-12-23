@@ -5,7 +5,7 @@ transform tc_headpat_bounce:
     subpixel True
     easein 0.14 yoffset 14
     easeout 0.18 yoffset -3
-    ease 0.12 yoffset 0 # easein_out removed
+    ease 0.12 yoffset 0
 
 transform tc_headpat_flinch:
     subpixel True
@@ -18,7 +18,7 @@ init -800 python:
         name="Dynamic Headpats",
         author="Beey",
         version="1.0.0",
-        description="Lets you headpat monika at any affection level with different reactions based on affection."
+        description="Lets you headpat Monika at any affection level with different reactions based on affection."
     )
 
 init 20 python in truecolors_api:
@@ -33,6 +33,27 @@ init 20 python in truecolors_api:
         store.persistent._tc_headpat_count += 1
         if gain_aff:
             store.persistent._tc_last_headpat_time = time.time()
+
+    def trigger_headpat():
+        if hasattr(store, "MASEventList") and hasattr(store.MASEventList, "push"):
+            store.MASEventList.push("tc_do_headpat")
+        else:
+            renpy.call_in_new_context("tc_do_headpat")
+
+    def get_headpat_state():
+        if hasattr(store.truecolors_api, "get_affection_state"):
+            return store.truecolors_api.get_affection_state()
+        if hasattr(store, "mas_isMoniBroken") and store.mas_isMoniBroken():
+            return "Broken"
+        if hasattr(store, "mas_isMoniUpset") and store.mas_isMoniUpset():
+            return "Upset"
+        if hasattr(store, "mas_isMoniLove") and store.mas_isMoniLove():
+            return "Love"
+        if hasattr(store, "mas_isMoniEnamored") and store.mas_isMoniEnamored():
+            return "Enamored"
+        if hasattr(store, "mas_isMoniAff") and store.mas_isMoniAff():
+            return "Affectionate"
+        return "Normal"
 
 init 5 python:
     if store.truecolors_api.is_enabled("tc_headpat"):
@@ -51,7 +72,8 @@ init 5 python:
 
 screen tc_headpat_zone():
     zorder 15
-    if store.truecolors_api.is_enabled("tc_headpat"):
+    # Only allow headpat clicks when Monika is idle at her desk and no modal UI is open
+    if store.truecolors_api.is_enabled("tc_headpat") and getattr(store, "mas_idle_mailbox", None) is not None and not renpy.get_screen("tc_checkers_screen"):
         button:
             xpos 535
             ypos 85
@@ -59,11 +81,11 @@ screen tc_headpat_zone():
             ysize 145
             background None
             hover_background Solid("#ffffff14")
-            action Function(renpy.call_in_new_context, "tc_do_headpat")
+            action Function(store.truecolors_api.trigger_headpat)
 
 label tc_do_headpat:
     $ _tc_can_gain = store.truecolors_api.can_gain_headpat_affection()
-    $ _tc_state = store.truecolors_api.get_affection_state()
+    $ _tc_state = store.truecolors_api.get_headpat_state()
 
     if _tc_state == "Broken":
         $ mas_loseAffection(2)
@@ -126,4 +148,5 @@ label tc_do_headpat:
         m 5ekbfa "Even after all this time together, your touch still gives me butterflies."
         m 1hubfa "Stay right there a little longer, [player]~"
 
+    show monika at t11
     return

@@ -7,7 +7,7 @@ init -800 python:
         name="Cooking Minigame",
         author="Beey",
         version="1.0.0",
-        description="Cook dishes step-by-step with monika in an interactive minigame."
+        description="Cook dishes step-by-step with Monika in an interactive minigame."
     )
     store.truecolors_api.register_minigame(
         mod_id="tc_cooking_minigame",
@@ -17,9 +17,10 @@ init -800 python:
 
 init 5 python:
     def tc_monika_wants_to_cook():
-        if hasattr(store, "mas_getAffection"):
-            return store.mas_getAffection() > -5
-        return False
+        # Use MAS's native affection helper or internal store check
+        if hasattr(store, "mas_affection") and hasattr(store.mas_affection, "_get_affection"):
+            return store.mas_affection._get_affection() > -5
+        return not mas_isMoniUpset() and not mas_isMoniBroken()
 
     if store.truecolors_api.is_enabled("tc_cooking_minigame"):
         addEvent(
@@ -34,11 +35,11 @@ init 5 python:
         )
 
 label tc_minigame_cooking_start:
-    if store.truecolors_api.is_broken():
+    if mas_isMoniBroken():
         $ mas_loseAffection(1)
         m 2duc "..."
         return
-    if store.truecolors_api.is_low_affection():
+    if mas_isMoniLow():
         m 2dkc "...Cook? With you?"
         m 2ekc "I'm really not in the mood to do anything like that right now, [player]."
         return
@@ -50,9 +51,9 @@ label tc_minigame_cooking_start:
     $ _tc_cook_score = 0
     $ _tc_dish = ""
 
-    hide mas_desk
-    show tc_marble_top at Position(xpos=0.5, ypos=1.0, yanchor=1.0) zorder 15
-    show tc_marble_trim at Position(xpos=0.5, ypos=0.743, yanchor=0.0) zorder 15
+    # Overlay the marble counter without touching MAS's internal desk/arm sprite layers
+    show tc_marble_top at Position(xpos=0.5, ypos=1.0, yanchor=1.0) zorder 13
+    show tc_marble_trim at Position(xpos=0.5, ypos=0.855, yanchor=0.0) zorder 13
     with dissolve
 
     m 1sub "Welcome to our little kitchen, [player]!"
@@ -94,7 +95,6 @@ label tc_minigame_cooking_start:
 label tc_cooking_cleanup:
     hide tc_marble_top
     hide tc_marble_trim
-    show mas_desk zorder 12
     with dissolve
     return
 

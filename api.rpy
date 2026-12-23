@@ -5,6 +5,13 @@ init -900 python in truecolors_api:
     minigames = []
     dates = []
 
+    def _get_disabled_set():
+        disabled = getattr(store.persistent, "_truecolors_disabled", None)
+        if not isinstance(disabled, set):
+            disabled = set(disabled) if disabled else set()
+            store.persistent._truecolors_disabled = disabled
+        return disabled
+
     def register_module(mod_id, name, author, version="1.0.0", description=""):
         modules[mod_id] = {
             "name": name,
@@ -12,16 +19,37 @@ init -900 python in truecolors_api:
             "version": version,
             "description": description
         }
-        return mod_id not in store.persistent._truecolors_disabled
+        return mod_id not in _get_disabled_set()
 
     def is_enabled(mod_id):
-        return mod_id not in store.persistent._truecolors_disabled
+        return mod_id not in _get_disabled_set()
 
     def toggle_module(mod_id):
-        if mod_id in store.persistent._truecolors_disabled:
-            store.persistent._truecolors_disabled.remove(mod_id)
+        disabled = set(_get_disabled_set())
+        if mod_id in disabled:
+            disabled.remove(mod_id)
         else:
-            store.persistent._truecolors_disabled.add(mod_id)
+            disabled.add(mod_id)
+        # Reassign so Ren'Py marks persistent dirty and saves the change
+        store.persistent._truecolors_disabled = disabled
+        renpy.save_persistent()
+
+    def get_affection_value():
+        if hasattr(store, "mas_affection") and hasattr(store.mas_affection, "_get_affection"):
+            return store.mas_affection._get_affection()
+        return 0
+
+    def is_broken():
+        if hasattr(store, "mas_isMoniBroken"):
+            return store.mas_isMoniBroken()
+        return get_affection_value() <= -100
+
+    def is_low_affection():
+        if hasattr(store, "mas_isMoniLow"):
+            return store.mas_isMoniLow()
+        if hasattr(store, "mas_isMoniUpset"):
+            return store.mas_isMoniUpset()
+        return get_affection_value() < -29
 
     def register_minigame(mod_id, title, target_label):
         if is_enabled(mod_id):
@@ -35,4 +63,3 @@ init -900 python in truecolors_api:
                 "label": target_label,
                 "min_affection": min_affection
             })
-

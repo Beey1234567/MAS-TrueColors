@@ -4,11 +4,27 @@ init -800 python:
         name="Ren'Py Init Priority Tip",
         author="Beey",
         version="1.0.0",
-        description="Adds an init priority Ren'Py tip to monika's daily coding tips."
+        description="Adds an init priority Ren'Py tip to Monika's coding topics."
     )
 
 init 20 python in truecolors_api:
     def get_coding_experience():
+        # Check MAS's actual player-model coding experience variable first
+        pm_val = getattr(store.persistent, "_mas_pm_has_code_experience", None)
+        if pm_val is True:
+            return "advanced"
+        elif pm_val is False:
+            return "beginner"
+        elif pm_val is not None:
+            s = str(pm_val).strip().lower()
+            if s in ("2", "advanced", "expert", "experienced", "yes", "true"):
+                return "advanced"
+            elif s in ("0", "beginner", "none", "novice", "no", "false"):
+                return "beginner"
+            elif s in ("1", "intermediate", "a little", "a_little", "some", "moderate"):
+                return "intermediate"
+
+        # Fallback check for custom/older attributes
         for attr in ("_mas_coding_experience", "mas_coding_experience", "_mas_player_coding_exp"):
             val = getattr(store.persistent, attr, None)
             if val is not None:
@@ -51,7 +67,7 @@ label tc_coding_tip_init_priority:
         m 1eua "Using explicit priority tiers—like {i}init -800 python:{/i} for API/registry initialization, {i}init 5 python:{/i} for event registration, and {i}init 20 python in <store>:{/i} for namespaced helpers—keeps load order completely deterministic."
         m 1hub "It makes modular plugin architectures way cleaner to maintain without touching core scripts!"
 
-    else:  # "a little" / intermediate
+    else:
         m 1eua "Hey [player], I wanted to share a quick Ren'Py tip that's super helpful once you've written a few scripts!"
         m 3eub "By default, every {i}init python:{/i} block runs at priority 0, sorted alphabetically by file name."
         m 1eua "If one file registers an API or helper function and another file calls it, adding a priority number—like {i}init -800 python:{/i} to run early or {i}init 20 python:{/i} to run later—guarantees they execute in the right order."

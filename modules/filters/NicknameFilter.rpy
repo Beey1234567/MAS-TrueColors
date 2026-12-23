@@ -18,14 +18,40 @@ init 20 python in truecolors_api:
         "$": "s", "7": "t", "+": "t", "8": "b", "9": "g",
     }
 
+    # Base fallback lists in case blocked_nicknames.txt isn't present
+    BLOCKED_NICKNAME_ROOTS = set([
+        "idiot", "stupid", "dumb", "trash", "garbage", "bitch", "whore",
+        "slut", "cunt", "bastard", "asshole", "dick", "cock", "pussy",
+        "nigger", "nigga", "faggot", "retard", "suck", "kill", "die",
+        "sayori", "yuri", "natsuki", "salvto", "salvatore", "dan"
+    ])
+
+    BLOCKED_EXACT_NORMALIZED = set([
+        "ass", "cum", "fag", "hoe", "kys", "sex", "tit", "xxx"
+    ])
+
     def normalize_nickname(raw_name):
         if not raw_name:
             return ""
-        text = raw_name.strip().lower() if isinstance(raw_name, basestring) else str(raw_name).strip().lower()
+        text = raw_name.strip().lower() if isinstance(raw_name, renpy.basestring) else str(raw_name).strip().lower()
         text = "".join(_LEET_DICT.get(ch, ch) for ch in text)
         text = re.sub(r"[^a-z]", "", text)
         text = re.sub(r"(.)\1{2,}", r"\1", text)
         return text
+
+    def generate_variations(raw_name):
+        if not raw_name:
+            return set()
+        s = raw_name.strip().lower() if isinstance(raw_name, renpy.basestring) else str(raw_name).strip().lower()
+        variants = set()
+        norm = normalize_nickname(s)
+        if norm:
+            variants.add(norm)
+        # Also test without collapsing repeated letters (e.g. "asss")
+        uncollapsed = re.sub(r"[^a-z]", "", "".join(_LEET_DICT.get(ch, ch) for ch in s))
+        if uncollapsed:
+            variants.add(uncollapsed)
+        return variants
 
     def _load_extra_blocklist():
         extra = set()
@@ -42,7 +68,6 @@ init 20 python in truecolors_api:
                 pass
         return extra
 
-
     def is_awkward_nickname(raw_name):
         if not is_enabled("tc_nickname_filter"):
             return False
@@ -51,9 +76,8 @@ init 20 python in truecolors_api:
         if not variants:
             return True
 
-        # Check MAS's built-in lists and optional external blocklist file
         all_roots = set(BLOCKED_NICKNAME_ROOTS) | _load_extra_blocklist()
-        for attr in ("mas_bad_nicknames", "mas_awkward_nicknames", "mas_filtered_words"):
+        for attr in ("mas_bad_words", "mas_nickname_bad_words", "mas_bad_nicknames", "mas_awkward_nicknames"):
             builtin = getattr(store, attr, None)
             if isinstance(builtin, (list, set, tuple)):
                 for item in builtin:
@@ -78,19 +102,21 @@ init 20 python in truecolors_api:
 
         return False
 
-init 10 python:
+init 999 python:
     if store.truecolors_api.is_enabled("tc_nickname_filter"):
-        for _tc_list_name in ("mas_bad_nicknames", "mas_awkward_nicknames"):
+        for _tc_list_name in ("mas_bad_words", "mas_nickname_bad_words"):
             _tc_target = getattr(store, _tc_list_name, None)
-            if isinstance(_tc_target, list):
+            if isinstance(_tc_target, (list, set)):
                 for _tc_root in sorted(store.truecolors_api.BLOCKED_NICKNAME_ROOTS):
-                    if _tc_root not in _tc_target:
+                    if isinstance(_tc_target, list) and _tc_root not in _tc_target:
                         _tc_target.append(_tc_root)
+                    elif isinstance(_tc_target, set):
+                        _tc_target.add(_tc_root)
 
 label tc_reject_awkward_nickname:
-    if store.truecolors_api.is_broken():
+    if mas_isMoniBroken():
         m 2duc "..."
-    elif store.truecolors_api.is_low_affection():
+    elif mas_isMoniLow():
         m 2dkc "...Really, [player]?"
         m 2ekc "I'm not going along with a name like that."
     else:

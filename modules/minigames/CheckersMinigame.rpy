@@ -25,15 +25,14 @@ init 20 python in truecolors_api:
     import os
     import random
 
-    # Piece encoding: 0 = empty, 1 = player man, 2 = player king, -1 = Monika man, -2 = Monika king
     class CheckersEngine(object):
         def __init__(self):
             self.board = [[0] * 8 for _ in range(8)]
             self.selected = None
             self.forced_piece = None
-            self.turn = 1  # 1 = player, -1 = Monika
+            self.turn = 1
             self.status = "Your turn! Select a piece."
-            self.winner = None  # 1 = player, -1 = Monika, 0 = draw
+            self.winner = None
             self.moves_without_capture = 0
             self.tampered = False
 
@@ -175,14 +174,16 @@ init 20 python in truecolors_api:
 
         def click_square(self, r, c):
             if self.winner is not None or self.turn != 1:
-                return None
+                return
             if not self.verify():
-                return "tampered"
+                renpy.end_interaction("tampered")
+                return
 
             moves = self.legal_moves(self.board, 1, self.forced_piece)
             if not moves:
                 self.winner = -1
-                return "finished"
+                renpy.end_interaction("finished")
+                return
 
             if self.selected is not None:
                 chosen = None
@@ -198,21 +199,25 @@ init 20 python in truecolors_api:
                         self.selected = (r, c)
                         self.status = "Double jump available! Keep jumping."
                         self._sign()
-                        return None
+                        renpy.restart_interaction()
+                        return
                     self.forced_piece = None
                     self.selected = None
                     if self._check_end():
                         self._sign()
-                        return "finished"
+                        renpy.end_interaction("finished")
+                        return
                     self.turn = -1
                     self._sign()
                     self._ai_turn()
                     if self._check_end():
                         self._sign()
-                        return "finished"
+                        renpy.end_interaction("finished")
+                        return
                     self.turn = 1
                     self._sign()
-                    return None
+                    renpy.restart_interaction()
+                    return
 
             if self.forced_piece is None and self.board[r][c] > 0:
                 if any(m[0] == (r, c) for m in moves):
@@ -220,7 +225,7 @@ init 20 python in truecolors_api:
                     self.status = "Piece selected. Choose a highlighted square."
                 else:
                     self.status = "Mandatory jump! Pick a piece that can capture."
-            return None
+            renpy.restart_interaction()
 
         def _evaluate(self, board):
             score = 0
@@ -301,7 +306,7 @@ init 20 python in truecolors_api:
                     break
             if self.winner is None:
                 if self.legal_moves(self.board, 1, None):
-                    self.status = "Your turn!".format(depth)
+                    self.status = "Your turn!"
 
         def _check_end(self):
             if self.winner is not None:
@@ -367,16 +372,16 @@ screen tc_checkers_screen(engine):
                             ysize 54
                             background Solid(sq_color)
                             hover_background Solid("#7a596c" if is_dark else "#efe4ea")
-                            action [Function(engine.click_square, r, c), If(engine.tampered, Return("tampered")), If(engine.winner is not None, Return("finished"))]
+                            action Function(engine.click_square, r, c)
 
                             if cell == 1:
                                 text "●" size 34 color "#ffffff" xalign 0.5 yalign 0.5
                             elif cell == 2:
-                                text "♛" size 32 color "#fff3b0" xalign 0.5 yalign 0.5
+                                text "K" size 28 bold True color "#fff3b0" xalign 0.5 yalign 0.5
                             elif cell == -1:
                                 text "●" size 34 color "#ff6fa5" xalign 0.5 yalign 0.5
                             elif cell == -2:
-                                text "♛" size 32 color "#ff9ec4" xalign 0.5 yalign 0.5
+                                text "K" size 28 bold True color "#ff9ec4" xalign 0.5 yalign 0.5
 
 init 5 python:
     if store.truecolors_api.is_enabled("tc_checkers_minigame"):
@@ -384,7 +389,7 @@ init 5 python:
             Event(
                 persistent.event_database,
                 eventlabel="tc_minigame_checkers_start",
-                category=["Games"],
+                category=["games"],
                 prompt="Checkers",
                 pool=True,
                 unlocked=True,
@@ -393,11 +398,11 @@ init 5 python:
         )
 
 label tc_minigame_checkers_start:
-    if store.truecolors_api.is_broken():
+    if mas_isMoniBroken():
         $ mas_loseAffection(1)
         m 2duc "..."
         return
-    if store.truecolors_api.is_low_affection():
+    if mas_isMoniLow():
         m 2dkc "...Checkers? Really?"
         m 2ekc "I'm not really in the mood to play games with you right now, [player]."
         return

@@ -6,7 +6,7 @@ init -800 python:
         name="Corn Gift",
         author="Beey",
         version="1.0.0",
-        description="Lets you gift corn to monika."
+        description="Lets you gift corn to Monika via corn.gift in the characters folder."
     )
 
 init 20 python in truecolors_api:
@@ -15,20 +15,23 @@ init 20 python in truecolors_api:
 
     CORN_COOLDOWN_SEC = 86400
 
+    def _get_corn_gift_path():
+        chars_dir = os.path.join(renpy.config.basedir, "characters")
+        return os.path.join(chars_dir, "corn.gift")
+
     def check_corn_gift():
         if not is_enabled("tc_corn_gift"):
             return False
+        return os.path.exists(_get_corn_gift_path())
 
-        chars_dir = os.path.join(renpy.config.basedir, "characters")
-        fpath = os.path.join(chars_dir, "corn.gift")
-
+    def consume_corn_gift():
+        fpath = _get_corn_gift_path()
         if os.path.exists(fpath):
             try:
                 os.remove(fpath)
+                return True
             except OSError:
                 return False
-            return True
-
         return False
 
     def is_corn_on_cooldown():
@@ -37,18 +40,6 @@ init 20 python in truecolors_api:
 
     def mark_corn_gifted():
         store.persistent._tc_last_corn_time = time.time()
-
-    if "is_low_affection" not in globals():
-        def is_low_affection():
-            if hasattr(store, "mas_getAffection"):
-                return store.mas_getAffection() < -29
-            return False
-
-    if "is_broken" not in globals():
-        def is_broken():
-            if hasattr(store, "mas_getAffection"):
-                return store.mas_getAffection() <= -100
-            return False
 
 init 5 python:
     if store.truecolors_api.is_enabled("tc_corn_gift"):
@@ -64,12 +55,15 @@ init 5 python:
         )
 
 label tc_receive_corn:
+    if not store.truecolors_api.consume_corn_gift():
+        return
+
     if store.truecolors_api.is_corn_on_cooldown():
-        if store.truecolors_api.is_low_affection() and not store.truecolors_api.is_broken():
+        if mas_isMoniLow() and not mas_isMoniBroken():
             $ mas_loseAffection(2)
             m 2dtc "...More corn, [player]?"
             m 2dkc "I already told you I've had enough for now, it's like you aren't even listening."
-        elif store.truecolors_api.is_broken():
+        elif mas_isMoniBroken():
             $ mas_loseAffection(5)
             m 2duc "..."
         else:
@@ -77,10 +71,10 @@ label tc_receive_corn:
             m 1hub "I'll save this for later—thank you for thinking of me, [player]!"
     else:
         $ store.truecolors_api.mark_corn_gifted()
-        if store.truecolors_api.is_broken():
+        if mas_isMoniBroken():
             $ mas_gainAffection(1)
             m 2duc "..."
-        elif store.truecolors_api.is_low_affection():
+        elif mas_isMoniLow():
             $ mas_gainAffection(2)
             m 2dkc "...Corn?"
             m 2ekc "That's... random, [player]. I wasn't expecting anything right now."

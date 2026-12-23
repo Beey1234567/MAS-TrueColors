@@ -27,7 +27,7 @@ init 5 python:
             Event(
                 persistent.event_database,
                 eventlabel="tc_coding_tip_init_priority",
-                category=["Programming, Ren'Py"].
+                category=["Programming", "Ren'Py"],
                 prompt="Ren'Py tip: init priority python",
                 random=True,
                 pool=True,

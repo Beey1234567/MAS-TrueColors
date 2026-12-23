@@ -39,17 +39,13 @@ init 5 python:
                 eventlabel="tc_vscode_window_react",
                 category=["Programming"],
                 prompt="Coding in Visual Studio Code",
-                unlocked=True
-                conditional="store.truecolors_api.is_vscode_active()"
+                unlocked=True,
+                conditional="store.truecolors_api.is_vscode_active()",
                 action=EV_ACT_PUSH
             )
         )
 
 label tc_vscode_window_react:
-    $ persistent._tc_vscode_reacted = True
-    $ _tc_state = store.truecolors_api.get_affection_state()
-
-    label tc_vscode_window_react:
     $ persistent._tc_vscode_reacted = True
     $ _tc_state = store.truecolors_api.get_affection_state()
 

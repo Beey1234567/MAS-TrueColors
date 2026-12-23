@@ -13,6 +13,7 @@ init 20 python in truecolors_api:
     import subprocess
     import sys
     import time
+    import threading
 
     _last_mac_poll_ts = 0.0
     _cached_mac_window = ("", "")
@@ -56,7 +57,12 @@ init 20 python in truecolors_api:
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE
             )
-            out, _ = proc.communicate(timeout=1.5)
+            timer = threading.Timer(1.5, proc.kill)
+            timer.start()
+            try:
+                out, _ = proc.communicate()
+            finally:
+                timer.cancel()
             if proc.returncode == 0 and out:
                 decoded = out.decode("utf-8", errors="ignore").strip()
                 if "||" in decoded:

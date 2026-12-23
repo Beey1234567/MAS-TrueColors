@@ -27,7 +27,7 @@ init 5 python:
 label tc_ask_needles:
     m 1eua "Hey [player], can I ask you a random question?"
     m 3eub "I was just thinking about doctor visits and routine checkups, and it made me wonder..."
-    m 1euc "Are you afraid of needles at all, [player]?"
+    m 1euc "I'm not... Are you afraid of needles at all, [player]?"
 
     menu:
         "Yes, I really hate them.":

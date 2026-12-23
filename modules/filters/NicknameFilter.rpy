@@ -8,73 +8,32 @@ init -800 python:
     )
 
 init 20 python in truecolors_api:
+    import io
     import os
     import re
 
-    _LEET_MAP = str.maketrans({
-        "0": "o",
-        "1": "i",
-        "!": "i",
-        "|": "i",
-        "3": "e",
-        "4": "a",
-        "@": "a",
-        "5": "s",
-        "$": "s",
-        "7": "t",
-        "+": "t",
-        "8": "b",
-        "9": "g",
-    })
-
-    # Root terms whose variations (prefixes, suffixes, spacing, leetspeak, repeated chars) are blocked
-    BLOCKED_NICKNAME_ROOTS = {
-        # DDLC / canon-sensitive awkward names
-        "sayori", "yuri", "natsuki", "mc", "protag", "libitina", "salvato",
-        # Meta / immersion-breaking or demeaning terms
-        "idiot", "stupid", "moron", "dumb", "trash", "garbage", "worthless",
-        "ugly", "slave", "maid", "servant", "bot", "program", "file", "code",
-        "virus", "malware", "glitch", "error", "delete", "deleted", "fake",
-        "nobody", "nothing", "loser", "freak", "weirdo", "creep", "jerk",
-        "hate", "enemy",
-        # Awkward relational / placeholder names
-        "ex", "sidechick", "mistress", "stranger", "random", "who", "idk",
-        "none", "null", "nan", "undefined", "test", "admin", "guest", "user",
-    }
-
-    # Exact short terms that shouldn't substring-match valid names (e.g. "bot" inside "Botan")
-    BLOCKED_EXACT_NORMALIZED = {
-        "bot", "ex", "mc", "idk", "who", "nul", "null", "nan", "test", "user",
+    _LEET_DICT = {
+        "0": "o", "1": "i", "!": "i", "|": "i",
+        "3": "e", "4": "a", "@": "a", "5": "s",
+        "$": "s", "7": "t", "+": "t", "8": "b", "9": "g",
     }
 
     def normalize_nickname(raw_name):
         if not raw_name:
             return ""
-        text = str(raw_name).strip().lower()
-        # Decode leetspeak symbols/digits
-        text = text.translate(_LEET_MAP)
-        # Strip everything except letters
+        text = raw_name.strip().lower() if isinstance(raw_name, basestring) else str(raw_name).strip().lower()
+        text = "".join(_LEET_DICT.get(ch, ch) for ch in text)
         text = re.sub(r"[^a-z]", "", text)
-        # Collapse 3+ repeated characters (e.g. "stuuupid" -> "stupid")
         text = re.sub(r"(.)\1{2,}", r"\1", text)
         return text
 
-    def generate_variations(word):
-        w = normalize_nickname(word)
-        if not w:
-            return set()
-        # Also include double-letter collapsed form (e.g. "stuupid" -> "stupid")
-        collapsed_two = re.sub(r"(.)\1+", r"\1", w)
-        return {w, collapsed_two}
-
     def _load_extra_blocklist():
-        # Optional user/submod text file (one root word per line) in the submod folder
         extra = set()
         submod_dir = os.path.join(renpy.config.basedir, "game", "Submods", "TrueColors")
         list_path = os.path.join(submod_dir, "blocked_nicknames.txt")
         if os.path.isfile(list_path):
             try:
-                with open(list_path, "r", encoding="utf-8") as f:
+                with io.open(list_path, "r", encoding="utf-8") as f:
                     for line in f:
                         cleaned = line.strip()
                         if cleaned and not cleaned.startswith("#"):
@@ -82,6 +41,7 @@ init 20 python in truecolors_api:
             except OSError:
                 pass
         return extra
+
 
     def is_awkward_nickname(raw_name):
         if not is_enabled("tc_nickname_filter"):

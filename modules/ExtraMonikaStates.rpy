@@ -60,7 +60,7 @@ init 5 python:
                 persistent.event_database,
                 eventlabel="tc_devoted_milestone",
                 category=["TrueColors"],
-                prompt="Devoted Milestone"
+                prompt="Devoted Milestone",
                 conditional="store.truecolors_api.is_devoted() and not persistent._tc_devoted_celebrated"
             )
         )

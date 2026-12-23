@@ -1,0 +1,104 @@
+name: Ren'Py Submod Lint
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate-rpy:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ macos-latest, windows-latest ]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Lint .rpy files for Ren'Py & Python 2.7 compatibility
+        shell: bash
+        run: |
+          python - << 'EOF'
+          import ast
+          import pathlib
+          import re
+          import sys
+
+          errors = []
+          rpy_files = sorted(pathlib.Path(".").rglob("*.rpy"))
+
+          if not rpy_files:
+              print("No .rpy files found.")
+              sys.exit(1)
+
+          for path in rpy_files:
+              text = path.read_text(encoding="utf-8")
+              lines = text.splitlines()
+
+              for idx, line in enumerate(lines, start=1):
+                  if "\t" in line:
+                      errors.append(f"{path}:{idx}: Tab character found (use 4 spaces in Ren'Py)")
+
+                  stripped = line.lstrip()
+                  if not stripped or stripped.startswith("#"):
+                      continue
+
+                  if re.match(r"^(abel|labe|labl)\s+[A-Za-z_][A-Za-z0-9_]*\s*:", stripped):
+                      errors.append(f"{path}:{idx}: Possible typo in label declaration: '{stripped}'")
+
+                  if re.match(r"^[A-Z][A-Za-z0-9_ '!?-]*:\s*$", stripped) and not stripped.startswith(("True:", "False:", "None:")):
+                      errors.append(f"{path}:{idx}: Possible unquoted menu choice: '{stripped}'")
+
+              i = 0
+              while i < len(lines):
+                  m = re.match(r"^(\s*)init(?:\s+-?\d+)?\s+python(?:\s+in\s+[A-Za-z_][A-Za-z0-9_]*)?\s*:\s*$", lines[i])
+                  if m:
+                      base_indent = len(m.group(1))
+                      block_lines = []
+                      start_line = i + 2
+                      i += 1
+                      while i < len(lines):
+                          cur = lines[i]
+                          if cur.strip() == "":
+                              block_lines.append("")
+                              i += 1
+                              continue
+                          cur_indent = len(cur) - len(cur.lstrip(" "))
+                          if cur_indent <= base_indent:
+                              break
+                          block_lines.append(cur[base_indent + 4:])
+                          i += 1
+                      code = "\n".join(block_lines)
+                      try:
+                          tree = ast.parse(code, filename=str(path))
+                          for node in ast.walk(tree):
+                              # Flag f-strings (Python 3.6+ only, crashes DDLC's Python 2.7)
+                              if isinstance(node, ast.JoinedStr):
+                                  err_line = start_line + getattr(node, "lineno", 1) - 1
+                                  errors.append(f"{path}:{err_line}: f-string found (use .format() for Python 2.7 compatibility)")
+                              # Flag type annotations (Python 3+ only)
+                              elif isinstance(node, (ast.AnnAssign, ast.arg)) and getattr(node, "annotation", None) is not None:
+                                  err_line = start_line + getattr(node, "lineno", 1) - 1
+                                  errors.append(f"{path}:{err_line}: Type annotation found (not supported in Python 2.7)")
+                      except SyntaxError as exc:
+                          err_line = start_line + (exc.lineno or 1) - 1
+                          errors.append(f"{path}:{err_line}: Python SyntaxError in init block: {exc.msg}")
+                  else:
+                      i += 1
+
+          if errors:
+              print("Lint failures found:")
+              for err in errors:
+                  print(" -", err)
+              sys.exit(1)
+
+          print(f"Successfully validated {len(rpy_files)} .rpy file(s) for Python 2.7 / Ren'Py!")
+          EOF

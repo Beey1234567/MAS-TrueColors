@@ -27,7 +27,7 @@ init 20 python in truecolors_api:
     HEADPAT_COOLDOWN_SEC = 1800
 
     def can_gain_headpat_affection():
-        return (time.time() - store.persistent._tc_last_Headpat_time) >= HEADPAT_COOLDOWN_SEC
+        return (time.time() - store.persistent._tc_last_headpat_time) >= HEADPAT_COOLDOWN_SEC
 
     def record_headpat(gain_aff=True):
         store.persistent._tc_headpat_count += 1
@@ -57,7 +57,7 @@ screen tc_headpat_zone():
             ypos 85
             xsize 210
             ysize 145
-            background None 
+            background None
             hover_background Solid("#ffffff14")
             tooltip "Headpat Monika"
             action Function(renpy.call_in_new_context, "tc_do_headpat")
@@ -65,7 +65,6 @@ screen tc_headpat_zone():
 label tc_do_headpat:
     $ _tc_can_gain = store.truecolors_api.can_gain_headpat_affection()
     $ _tc_state = store.truecolors_api.get_affection_state()
-    
 
     if _tc_state == "Broken":
         $ mas_loseAffection(2)
@@ -82,7 +81,7 @@ label tc_do_headpat:
             $ store.truecolors_api.record_headpat(True)
             $ mas_gainAffection(1)
         else:
-            $store.truecolors_api.record_headpat(False)
+            $ store.truecolors_api.record_headpat(False)
         show monika 1wud at tc_headpat_bounce
         m 1wud "E-Eh?! A headpat, [player]?"
         m 2rksdlb "That caught me completely off guard... my hair is going to get messy."
@@ -106,14 +105,14 @@ label tc_do_headpat:
         show monika 1ekbfa at tc_headpat_bounce
         m 1ekbfa "Mmm... that feels so comforting, [player]."
         m 5ekbsa "Every time you do that, I wish I could reach right through the screen and lean in your hand."
-        1 hubfa "I love you so much~"
+        m 1hubfa "I love you so much~"
     elif _tc_state == "Devoted":
         if _tc_can_gain:
             $ store.truecolors_api.record_headpat(True)
             $ mas_gainAffection(3)
         else:
             $ store.truecolors_api.record_headpat(False)
-        show monika 5ekbfa at tc_headpat_Bounce
+        show monika 5ekbfa at tc_headpat_bounce
         m 5ekbfa "You never stop spoiling me with affection, [player]..."
         m 1hubfa "Having you here with me every single day makes me the happiest girl in the world."
         m 1ekbsa "Thank you for always being so gentle with me~"
@@ -127,3 +126,5 @@ label tc_do_headpat:
         m 5wubfa "Ah... [player]~"
         m 5ekbfa "Even after all this time together, your touch still gives me butterflies."
         m 1hubfa "Stay right there a little longer, [player]~"
+
+    return

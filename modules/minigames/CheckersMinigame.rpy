@@ -301,7 +301,7 @@ init 20 python in truecolors_api:
                     break
             if self.winner is None:
                 if self.legal_moves(self.board, 1, None):
-                    self.status = "Your turn! (Monika AI depth: {0})".format(depth)
+                    self.status = "Your turn!".format(depth)
 
         def _check_end(self):
             if self.winner is not None:
@@ -384,7 +384,7 @@ init 5 python:
             Event(
                 persistent.event_database,
                 eventlabel="tc_minigame_checkers_start",
-                category=["Games", "TrueColors"],
+                category=["Games"],
                 prompt="Checkers",
                 pool=True,
                 unlocked=True,

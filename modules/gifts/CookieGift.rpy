@@ -54,7 +54,7 @@ init 5 python:
             Event(
                 persistent.event_database,
                 eventlabel="tc_receive_cookies",
-                category=["TrueColors"],
+                category=["Gifts"],
                 prompt="Cookie Gift",
                 conditional="store.truecolors_api.check_cookie_gift()",
                 action=EV_ACT_PUSH

@@ -15,7 +15,7 @@ init 5 python:
             Event(
                 persistent.event_database,
                 eventlabel="tc_ask_vegetarian",
-                category=["Lifestyle", "TrueColors"],
+                category=["Lifestyle"],
                 prompt="Are you vegetarian too?",
                 random=True,
                 pool=True,

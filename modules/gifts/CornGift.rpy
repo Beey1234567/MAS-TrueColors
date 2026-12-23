@@ -57,7 +57,7 @@ init 5 python:
             Event(
                 persistent.event_database,
                 eventlabel="tc_receive_corn",
-                category=[" TrueColors"],
+                category=["Gifts"],
                 prompt="Corn Gift",
                 conditional="store.truecolors_api.check_corn_gift()",
                 action=EV_ACT_PUSH

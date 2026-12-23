@@ -26,7 +26,7 @@ init 5 python:
             Event(
                 persistent.event_database,
                 eventlabel="tc_minigame_cooking_start",
-                category=["TrueColors"],
+                category=["Fun"],
                 prompt="Cook with Monika",
                 pool=True,
                 unlocked=True

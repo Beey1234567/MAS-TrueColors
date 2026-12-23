@@ -31,6 +31,7 @@ jobs:
           import pathlib
           import re
           import sys
+          import textwrap
 
           errors = []
           rpy_files = sorted(pathlib.Path(".").rglob("*.rpy"))
@@ -39,13 +40,28 @@ jobs:
               print("No .rpy files found.")
               sys.exit(1)
 
+          declared_persistent = set()
+          used_persistent = []
+
           for path in rpy_files:
               text = path.read_text(encoding="utf-8")
               lines = text.splitlines()
 
               for idx, line in enumerate(lines, start=1):
                   if "\t" in line:
-                      errors.append(f"{path}:{idx}: Tab character found (use 4 spaces in Ren'Py)")
+                      errors.append(f"{path}:{idx}: Tab character found (use spaces in Ren'Py)")
+
+                  if "communicate(" in line and "timeout=" in line:
+                      errors.append(f"{path}:{idx}: communicate(timeout=...) is Python 3.3+ only")
+
+                  if re.search(r"\bopen\s*\([^)]*encoding\s*=", line) and "io.open" not in line:
+                      errors.append(f"{path}:{idx}: open(..., encoding=...) is Python 3+ only (use io.open)")
+
+                  for m_def in re.finditer(r"^\s*default\s+persistent\.(_tc_[A-Za-z0-9_]+)\s*=", line):
+                      declared_persistent.add(m_def.group(1))
+
+                  for m_use in re.finditer(r"persistent\.(_tc_[A-Za-z0-9_]+)", line):
+                      used_persistent.append((path, idx, m_use.group(1)))
 
                   stripped = line.lstrip()
                   if not stripped or stripped.startswith("#"):
@@ -74,25 +90,30 @@ jobs:
                           cur_indent = len(cur) - len(cur.lstrip(" "))
                           if cur_indent <= base_indent:
                               break
-                          block_lines.append(cur[base_indent + 4:])
+                          block_lines.append(cur)
                           i += 1
-                      code = "\n".join(block_lines)
+                      code = textwrap.dedent("\n".join(block_lines))
                       try:
                           tree = ast.parse(code, filename=str(path))
                           for node in ast.walk(tree):
-                              # Flag f-strings (Python 3.6+ only, crashes DDLC's Python 2.7)
                               if isinstance(node, ast.JoinedStr):
                                   err_line = start_line + getattr(node, "lineno", 1) - 1
                                   errors.append(f"{path}:{err_line}: f-string found (use .format() for Python 2.7 compatibility)")
-                              # Flag type annotations (Python 3+ only)
                               elif isinstance(node, (ast.AnnAssign, ast.arg)) and getattr(node, "annotation", None) is not None:
                                   err_line = start_line + getattr(node, "lineno", 1) - 1
                                   errors.append(f"{path}:{err_line}: Type annotation found (not supported in Python 2.7)")
+                              elif isinstance(node, (ast.Nonlocal, ast.AsyncFunctionDef, ast.AsyncFor, ast.AsyncWith, ast.Await, ast.YieldFrom)):
+                                  err_line = start_line + getattr(node, "lineno", 1) - 1
+                                  errors.append(f"{path}:{err_line}: {type(node).__name__} is Python 3+ only")
                       except SyntaxError as exc:
                           err_line = start_line + (exc.lineno or 1) - 1
                           errors.append(f"{path}:{err_line}: Python SyntaxError in init block: {exc.msg}")
                   else:
                       i += 1
+
+          for path, idx, var_name in used_persistent:
+              if var_name not in declared_persistent:
+                  errors.append(f"{path}:{idx}: 'persistent.{var_name}' is used without a 'default persistent.{var_name} = ...' declaration")
 
           if errors:
               print("Lint failures found:")
@@ -100,5 +121,5 @@ jobs:
                   print(" -", err)
               sys.exit(1)
 
-          print(f"Successfully validated {len(rpy_files)} .rpy file(s) for Python 2.7 / Ren'Py!")
+          print(f"Successfully validated {len(rpy_files)} .rpy file(s) and {len(declared_persistent)} persistent variable(s)!")
           EOF

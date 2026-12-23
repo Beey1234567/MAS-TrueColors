@@ -17,8 +17,7 @@ init 20 python in truecolors_api:
 
     def check_corn_gift():
         if not is_enabled("tc_corn_gift"):
-            return
-        
+            return False
 
         chars_dir = os.path.join(renpy.config.basedir, "characters")
         fpath = os.path.join(chars_dir, "corn.gift")
@@ -27,14 +26,14 @@ init 20 python in truecolors_api:
             try:
                 os.remove(fpath)
             except OSError:
-                return false
+                return False
             return True
-        
+
         return False
 
     def is_corn_on_cooldown():
         now = time.time()
-        return (now - store.persistent._tc_last_corn-time) < CORN_COOLDOWN_SEC
+        return (now - store.persistent._tc_last_corn_time) < CORN_COOLDOWN_SEC
 
     def mark_corn_gifted():
         store.persistent._tc_last_corn_time = time.time()
@@ -52,7 +51,7 @@ init 20 python in truecolors_api:
             return False
 
 init 5 python:
-    if store.truecolors_api.is_enabled("tc_corn-gift"):
+    if store.truecolors_api.is_enabled("tc_corn_gift"):
         addEvent(
             Event(
                 persistent.event_database,
@@ -64,7 +63,7 @@ init 5 python:
             )
         )
 
-label tc_recive_corn:
+label tc_receive_corn:
     if store.truecolors_api.is_corn_on_cooldown():
         if store.truecolors_api.is_low_affection() and not store.truecolors_api.is_broken():
             $ mas_loseAffection(2)

@@ -23,7 +23,7 @@ jobs:
           zip -r "MAS-TrueColors-${GITHUB_REF_NAME}.zip" MAS-TrueColors
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: dist/MAS-TrueColors-${{ github.ref_name }}.zip
           generate_release_notes: true

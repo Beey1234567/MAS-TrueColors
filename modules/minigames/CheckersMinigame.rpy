@@ -21,6 +21,7 @@ init -800 python:
     )
 
 init 20 python in truecolors_api:
+    import binascii
     import hashlib
     import os
     import random
@@ -60,8 +61,8 @@ init 20 python in truecolors_api:
             return "{0}|{1}|{2}".format(self.turn, self.moves_without_capture, flat)
 
         def _salt(self):
-            if not store.persistent._tc_checkers_salt:
-                store.persistent._tc_checkers_salt = os.urandom(16).hex()
+            if not store.persistent._tc_checkers_salt or not isinstance(store.persistent._tc_checkers_salt, str):
+                store.persistent._tc_checkers_salt = binascii.hexlify(os.urandom(16)).decode("ascii")
             return store.persistent._tc_checkers_salt
 
         def _compute_sig(self, state_str):
@@ -182,6 +183,7 @@ init 20 python in truecolors_api:
             moves = self.legal_moves(self.board, 1, self.forced_piece)
             if not moves:
                 self.winner = -1
+                self._sign()
                 renpy.end_interaction("finished")
                 return
 
@@ -464,7 +466,7 @@ label tc_checkers_tampered:
 
     menu:
         "I changed it":
-            if store.truecolors_api.is_true_love():
+            if getattr(store.truecolors_api, "is_true_love", lambda: False)():
                 m 2tub "Haha, I knew it! You really thought I wouldn't notice you editing the board, [player]?"
                 m 1hub "Don't forget who used to mess with this game's code, ehehe~"
                 m 1ekbsa "I'll let it slide because it's you, but let's play fair next time, okay?"

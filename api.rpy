@@ -1,6 +1,8 @@
 default persistent._truecolors_disabled = set()
 
 init -900 python in truecolors_api:
+    import renpy.store as store
+
     modules = {}
     minigames = []
     dates = []

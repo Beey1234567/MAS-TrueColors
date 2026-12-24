@@ -29,7 +29,6 @@ The most expansive mod for **monika: afterstory**
 ### Expansions
 
 - Hour long goodbye
-- Uncapped affection
 - Extra monika states
 
 ### Gifts

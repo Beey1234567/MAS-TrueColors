@@ -25,6 +25,7 @@ init 20 python in truecolors_api:
     import time
 
     HEADPAT_COOLDOWN_SEC = 1800
+    _headpat_running = False
 
     def can_gain_headpat_affection():
         return (time.time() - store.persistent._tc_last_headpat_time) >= HEADPAT_COOLDOWN_SEC
@@ -34,7 +35,31 @@ init 20 python in truecolors_api:
         if gain_aff:
             store.persistent._tc_last_headpat_time = time.time()
 
+    def can_trigger_headpat():
+        if not is_enabled("tc_headpat"):
+            return False
+        if _headpat_running:
+            return False
+        # Require MAS to actually be in the idle room loop (not in dialogue, menus, or minigames)
+        if not getattr(store, "mas_in_idle", False):
+            return False
+        if renpy.context()._menu or getattr(store, "main_menu", False):
+            return False
+        if renpy.get_screen("tc_checkers_screen") or renpy.get_screen("choice") or renpy.get_screen("say"):
+            return False
+        # Prevent duplicate queue stacking in MASEventList
+        if hasattr(store, "MASEventList"):
+            if hasattr(store.MASEventList, "in_queue") and store.MASEventList.in_queue("tc_do_headpat"):
+                return False
+            if hasattr(store.MASEventList, "_queue") and "tc_do_headpat" in store.MASEventList._queue:
+                return False
+        return True
+
     def trigger_headpat():
+        global _headpat_running
+        if not can_trigger_headpat():
+            return
+        _headpat_running = True
         if hasattr(store, "MASEventList") and hasattr(store.MASEventList, "push"):
             store.MASEventList.push("tc_do_headpat")
         else:
@@ -45,6 +70,8 @@ init 20 python in truecolors_api:
             return store.truecolors_api.get_affection_state()
         if hasattr(store, "mas_isMoniBroken") and store.mas_isMoniBroken():
             return "Broken"
+        if hasattr(store, "mas_isMoniDistressed") and store.mas_isMoniDistressed():
+            return "Distressed"
         if hasattr(store, "mas_isMoniUpset") and store.mas_isMoniUpset():
             return "Upset"
         if hasattr(store, "mas_isMoniLove") and store.mas_isMoniLove():
@@ -72,8 +99,7 @@ init 5 python:
 
 screen tc_headpat_zone():
     zorder 15
-    # Only allow headpat clicks when Monika is idle at her desk and no modal UI is open
-    if store.truecolors_api.is_enabled("tc_headpat") and getattr(store, "mas_idle_mailbox", None) is not None and not renpy.get_screen("tc_checkers_screen"):
+    if store.truecolors_api.can_trigger_headpat():
         button:
             xpos 535
             ypos 85
@@ -84,6 +110,7 @@ screen tc_headpat_zone():
             action Function(store.truecolors_api.trigger_headpat)
 
 label tc_do_headpat:
+    $ store.truecolors_api._headpat_running = True
     $ _tc_can_gain = store.truecolors_api.can_gain_headpat_affection()
     $ _tc_state = store.truecolors_api.get_headpat_state()
 
@@ -149,4 +176,5 @@ label tc_do_headpat:
         m 1hubfa "Stay right there a little longer, [player]~"
 
     show monika at t11
+    $ store.truecolors_api._headpat_running = False
     return

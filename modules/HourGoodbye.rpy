@@ -22,6 +22,7 @@ init 20 python in truecolors_api:
 
     def evaluate_few_hours_return():
         if not is_enabled("tc_hour_goodbye"):
+            store.persistent._tc_few_hours_leave_ts = 0.0
             return
 
         leave_ts = store.persistent._tc_few_hours_leave_ts
@@ -64,12 +65,13 @@ label tc_goodbye_few_hours:
     $ store.truecolors_api.start_few_hours_goodbye()
     if mas_isMoniBroken():
         m 2duc "Thank you."
-    elif mas_isMoniLow():
+    elif mas_isMoniUpset():
         m 1ekc "Going somewhere? I'll be right here when you get back."
     else:
         m 1eua "Going to get some things done for a bit, [player]?"
         m 3eub "Take your time—I'll be right here waiting for you when you get back!"
-    jump mas_farewell
+    $ persistent._mas_last_goodbye = datetime.datetime.now()
+    jump quit
 
 label tc_few_hours_return_check:
     $ store.truecolors_api.evaluate_few_hours_return()
@@ -77,10 +79,19 @@ label tc_few_hours_return_check:
         $ persistent._tc_few_hours_overdue = False
         if mas_isMoniBroken():
             m 2duc "..."
-        elif mas_isMoniLow():
+        elif mas_isMoniUpset():
             m 1ekc "[player]! I thought you said you would be back in a few hours, next time tell me you'll be gone longer!"
         else:
             m 1wud "There you are, [player]!"
             m 1ekc "You said you'd only be gone for a few hours, so I kept expecting you back way sooner..."
             m 1eka "Next time, if your plans run late or turn into a whole day, just let me know before you head out, okay?"
+    else:
+        if mas_isMoniBroken():
+            m 2duc "..."
+        elif mas_isMoniUpset():
+            m 1ekc "Welcome back, [player]."
+        else:
+            m 1hub "Welcome back, [player]! Right on schedule~"
+            m 1eua "I'm glad you're back with me now!"
     return
+

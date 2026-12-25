@@ -10,33 +10,9 @@ init -800 python:
     )
 
 init 20 python in truecolors_api:
-    import os
     import time
 
     COOKIE_COOLDOWN_SEC = 86400
-
-    def _get_cookie_gift_path():
-        chars_dir = os.path.join(renpy.config.basedir, "characters")
-        # Prefer tc_cookies.gift so base MAS's Christmas gift handler doesn't intercept it first
-        custom_path = os.path.join(chars_dir, "tc_cookies.gift")
-        if os.path.exists(custom_path):
-            return custom_path
-        return os.path.join(chars_dir, "cookies.gift")
-
-    def check_cookie_gift():
-        if not is_enabled("tc_cookie_gift"):
-            return False
-        return os.path.exists(_get_cookie_gift_path())
-
-    def consume_cookie_gift():
-        fpath = _get_cookie_gift_path()
-        if os.path.exists(fpath):
-            try:
-                os.remove(fpath)
-                return True
-            except OSError:
-                return False
-        return False
 
     def is_cookie_on_cooldown():
         now = time.time()
@@ -45,25 +21,15 @@ init 20 python in truecolors_api:
     def mark_cookie_gifted():
         store.persistent._tc_last_cookie_time = time.time()
 
-init 5 python:
+init 15 python:
     if store.truecolors_api.is_enabled("tc_cookie_gift"):
-        addEvent(
-            Event(
-                persistent.event_database,
-                eventlabel="tc_receive_cookies",
-                category=["Gifts"],
-                prompt="Cookie Gift",
-                conditional="store.truecolors_api.check_cookie_gift()",
-                action=EV_ACT_PUSH
-            )
-        )
+        if hasattr(store, "addReaction"):
+            addReaction("tc_receive_cookies", "cookies", is_good=True, exclude_on=["d25g"])
 
 label tc_receive_cookies:
-    if not store.truecolors_api.consume_cookie_gift():
-        return
-
+    $ store.mas_filereacts.delete_file("cookies")
     if store.truecolors_api.is_cookie_on_cooldown():
-        if mas_isMoniLow() and not mas_isMoniBroken():
+        if mas_isMoniUpset() and not mas_isMoniBroken():
             $ mas_loseAffection(2)
             m 2dtc "...More Cookies, [player]?"
             m 2dkc "I already told you I'm not having anymore right now, it's like you almost hate me."
@@ -78,7 +44,7 @@ label tc_receive_cookies:
         if mas_isMoniBroken():
             $ mas_gainAffection(1)
             m 2duc "..."
-        elif mas_isMoniLow():
+        elif mas_isMoniUpset():
             $ mas_gainAffection(2)
             m 2dkc "...Cookies?"
             m 2ekc "I... wasn't expecting anything from you right now, [player]."

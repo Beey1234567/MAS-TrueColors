@@ -61,9 +61,9 @@ init 20 python in truecolors_api:
             return "{0}|{1}|{2}".format(self.turn, self.moves_without_capture, flat)
 
         def _salt(self):
-            if not store.persistent._tc_checkers_salt or not isinstance(store.persistent._tc_checkers_salt, str):
-                store.persistent._tc_checkers_salt = binascii.hexlify(os.urandom(16)).decode("ascii")
-            return store.persistent._tc_checkers_salt
+            if not store.persistent._tc_checkers_salt or not isinstance(store.persistent._tc_checkers_salt, basestring):
+                store.persistent._tc_checkers_salt = str(binascii.hexlify(os.urandom(16)))
+            return str(store.persistent._tc_checkers_salt)
 
         def _compute_sig(self, state_str):
             payload = "{0}:{1}".format(self._salt(), state_str)
@@ -142,15 +142,19 @@ init 20 python in truecolors_api:
             if forced is not None:
                 return self._piece_jumps(board, forced[0], forced[1])
             jumps = []
-            steps = []
+            pieces = []
             for r in range(8):
                 for c in range(8):
                     p = board[r][c]
                     if p != 0 and (1 if p > 0 else -1) == side:
+                        pieces.append((r, c))
                         jumps.extend(self._piece_jumps(board, r, c))
-                        if not jumps:
-                            steps.extend(self._piece_steps(board, r, c))
-            return jumps if jumps else steps
+            if jumps:
+                return jumps
+            steps = []
+            for r, c in pieces:
+                steps.extend(self._piece_steps(board, r, c))
+            return steps
 
         def _apply_raw(self, board, move):
             nb = [row[:] for row in board]
@@ -332,7 +336,9 @@ init 20 python in truecolors_api:
         if getattr(store.persistent, "_mas_game_chess_unlocked", False):
             return True
         if hasattr(store, "mas_isMoniHappy"):
-            return store.mas_isMoniHappy()
+            return store.mas_isMoniHappy(higher=True)
+        if hasattr(store, "mas_affection") and hasattr(store.mas_affection, "_get_aff"):
+            return store.mas_affection._get_aff() >= 30
         return False
 
 screen tc_checkers_screen(engine):
@@ -372,18 +378,41 @@ screen tc_checkers_screen(engine):
                         button:
                             xsize 54
                             ysize 54
+                            sensitive (engine.turn == 1 and engine.winner is None)
                             background Solid(sq_color)
                             hover_background Solid("#7a596c" if is_dark else "#efe4ea")
                             action Function(engine.click_square, r, c)
 
                             if cell == 1:
-                                text "●" size 34 color "#ffffff" xalign 0.5 yalign 0.5
+                                frame:
+                                    xsize 36
+                                    ysize 36
+                                    xalign 0.5
+                                    yalign 0.5
+                                    background Solid("#ffffff")
                             elif cell == 2:
-                                text "K" size 28 bold True color "#fff3b0" xalign 0.5 yalign 0.5
+                                frame:
+                                    xsize 36
+                                    ysize 36
+                                    xalign 0.5
+                                    yalign 0.5
+                                    background Solid("#fff3b0")
+                                    text "K" size 24 bold True color "#2b2129" xalign 0.5 yalign 0.5
                             elif cell == -1:
-                                text "●" size 34 color "#ff6fa5" xalign 0.5 yalign 0.5
+                                frame:
+                                    xsize 36
+                                    ysize 36
+                                    xalign 0.5
+                                    yalign 0.5
+                                    background Solid("#ff6fa5")
                             elif cell == -2:
-                                text "K" size 28 bold True color "#ff9ec4" xalign 0.5 yalign 0.5
+                                frame:
+                                    xsize 36
+                                    ysize 36
+                                    xalign 0.5
+                                    yalign 0.5
+                                    background Solid("#ff9ec4")
+                                    text "K" size 24 bold True color "#2b2129" xalign 0.5 yalign 0.5
 
 init 5 python:
     if store.truecolors_api.is_enabled("tc_checkers_minigame"):
@@ -404,7 +433,7 @@ label tc_minigame_checkers_start:
         $ mas_loseAffection(1)
         m 2duc "..."
         return
-    if mas_isMoniLow():
+    if mas_isMoniUpset():
         m 2dkc "...Checkers? Really?"
         m 2ekc "I'm not really in the mood to play games with you right now, [player]."
         return

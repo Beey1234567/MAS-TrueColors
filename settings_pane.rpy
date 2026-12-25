@@ -24,7 +24,7 @@ screen truecolors_settings_pane():
                     $ enabled = store.truecolors_api.is_enabled(mod_id)
                     hbox:
                         spacing 15
-                        textbutton ("[ON] " if enabled else "[OFF] ") + info["name"] + " v" + info["version"]:
+                        textbutton ("[[ON]] " if enabled else "[[OFF]] ") + info["name"] + " v" + info["version"]:
                             style "mas_settings_button"
                             action Function(store.truecolors_api.toggle_module, mod_id)
                         text "by " + info["author"] style "mas_settings_text"

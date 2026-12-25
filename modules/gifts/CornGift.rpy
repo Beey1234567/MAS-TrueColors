@@ -10,29 +10,9 @@ init -800 python:
     )
 
 init 20 python in truecolors_api:
-    import os
     import time
 
     CORN_COOLDOWN_SEC = 86400
-
-    def _get_corn_gift_path():
-        chars_dir = os.path.join(renpy.config.basedir, "characters")
-        return os.path.join(chars_dir, "corn.gift")
-
-    def check_corn_gift():
-        if not is_enabled("tc_corn_gift"):
-            return False
-        return os.path.exists(_get_corn_gift_path())
-
-    def consume_corn_gift():
-        fpath = _get_corn_gift_path()
-        if os.path.exists(fpath):
-            try:
-                os.remove(fpath)
-                return True
-            except OSError:
-                return False
-        return False
 
     def is_corn_on_cooldown():
         now = time.time()
@@ -41,25 +21,15 @@ init 20 python in truecolors_api:
     def mark_corn_gifted():
         store.persistent._tc_last_corn_time = time.time()
 
-init 5 python:
+init 15 python:
     if store.truecolors_api.is_enabled("tc_corn_gift"):
-        addEvent(
-            Event(
-                persistent.event_database,
-                eventlabel="tc_receive_corn",
-                category=["Gifts"],
-                prompt="Corn Gift",
-                conditional="store.truecolors_api.check_corn_gift()",
-                action=EV_ACT_PUSH
-            )
-        )
+        if hasattr(store, "addReaction"):
+            addReaction("tc_receive_corn", "corn", is_good=True, exclude_on=["d25g"])
 
 label tc_receive_corn:
-    if not store.truecolors_api.consume_corn_gift():
-        return
-
+    $ store.mas_filereacts.delete_file("corn")
     if store.truecolors_api.is_corn_on_cooldown():
-        if mas_isMoniLow() and not mas_isMoniBroken():
+        if mas_isMoniUpset() and not mas_isMoniBroken():
             $ mas_loseAffection(2)
             m 2dtc "...More corn, [player]?"
             m 2dkc "I already told you I've had enough for now, it's like you aren't even listening."
@@ -74,7 +44,7 @@ label tc_receive_corn:
         if mas_isMoniBroken():
             $ mas_gainAffection(1)
             m 2duc "..."
-        elif mas_isMoniLow():
+        elif mas_isMoniUpset():
             $ mas_gainAffection(2)
             m 2dkc "...Corn?"
             m 2ekc "That's... random, [player]. I wasn't expecting anything right now."

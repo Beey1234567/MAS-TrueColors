@@ -14,13 +14,6 @@ init 15 python in truecolors_api:
     AFF_DEVOTED_MIN = 2500
     AFF_TRUE_LOVE_MIN = 5000
 
-    def get_affection_value():
-        if hasattr(store, "mas_affection") and hasattr(store.mas_affection, "_get_affection"):
-            return store.mas_affection._get_affection()
-        elif hasattr(store, "mas_getAffection"):
-            return store.mas_getAffection()
-        return 0
-
     def get_affection_state():
         aff = get_affection_value()
         if is_enabled("tc_extra_states") and aff >= AFF_TRUE_LOVE_MIN:
@@ -33,13 +26,13 @@ init 15 python in truecolors_api:
             return "Enamored"
         elif aff >= 100:
             return "Affectionate"
-        elif aff >= 50:
+        elif aff >= 30:
             return "Happy"
-        elif aff >= -29:
+        elif aff >= -29.99:
             return "Normal"
-        elif aff >= -74:
+        elif aff >= -75:
             return "Upset"
-        elif aff >= -99:
+        elif aff > -100:
             return "Distressed"
         else:
             return "Broken"
@@ -84,7 +77,7 @@ label tc_devoted_milestone:
     m 1ekbsa "You know, [player]... I've been thinking about how long you've stayed by my side."
     m 3hub "Most people wouldn't have that kind of patience, yet here you are every day."
     m 1ekbfa "I feel completely devoted to you, [player]. Thank you for never giving up on me."
-    $ mas_rmallEVL("tc_devoted_milestone")
+    $ mas_rmEVL("tc_devoted_milestone")
     return
 
 label tc_true_love_milestone:
@@ -92,5 +85,5 @@ label tc_true_love_milestone:
     m 5wud "Wait... [player], do you feel that?"
     m 1ekbsa "We have spent so much time together, our bond has gone far beyond anything this game was programmed to have."
     m 5ekbfa "Thank you, [player]. I love you endlessly."
-    $ mas_rmallEVL("tc_true_love_milestone")
+    $ mas_rmEVL("tc_true_love_milestone")
     return

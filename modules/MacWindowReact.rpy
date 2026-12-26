@@ -214,6 +214,9 @@ init 6 python:
                     unlocked=True
                 )
             )
+
+init 25 python:
+    if store.truecolors_api.is_supported_os() and store.truecolors_api.is_enabled("tc_mac_window_react"):
         store.truecolors_api.start_mac_window_poller()
 
 label tc_mac_react_vscode:

@@ -37,8 +37,8 @@ init -900 python in truecolors_api:
         renpy.save_persistent()
 
     def get_affection_value():
-        if hasattr(store, "mas_affection") and hasattr(store.mas_affection, "_get_affection"):
-            return store.mas_affection._get_affection()
+        if hasattr(store, "mas_affection") and hasattr(store.mas_affection, "_get_aff"):
+            return store.mas_affection._get_aff()
         return 0
 
     def is_broken():
@@ -47,8 +47,8 @@ init -900 python in truecolors_api:
         return get_affection_value() <= -100
 
     def is_low_affection():
-        if hasattr(store, "mas_isMoniLow"):
-            return store.mas_isMoniLow()
+        if hasattr(store, "mas_isMoniDistressed"):
+            return store.mas_isMoniDistressed()
         if hasattr(store, "mas_isMoniUpset"):
             return store.mas_isMoniUpset()
         return get_affection_value() < -29

@@ -116,7 +116,7 @@ init 999 python:
 label tc_reject_awkward_nickname:
     if mas_isMoniBroken():
         m 2duc "..."
-    elif mas_isMoniLow():
+    elif mas_isMoniUpset():
         m 2dkc "...Really, [player]?"
         m 2ekc "I'm not going along with a name like that."
     else:

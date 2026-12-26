@@ -106,7 +106,6 @@ init 5 python:
             Event(
                 persistent.event_database,
                 eventlabel="tc_st_patricks_greeting",
-                category=["Holidays"],
                 prompt="Happy St. Patrick's Day!",
                 unlocked=True,
                 conditional="store.truecolors_api.should_trigger_st_patricks()",
@@ -118,6 +117,7 @@ init 5 python:
             Event(
                 persistent.event_database,
                 eventlabel="tc_st_patricks_missed",
+                unlocked=True,
                 conditional="store.truecolors_api.should_trigger_st_patricks_missed()",
                 action=EV_ACT_PUSH
             ),

@@ -71,7 +71,7 @@ label tc_goodbye_few_hours:
         m 1eua "Going to get some things done for a bit, [player]?"
         m 3eub "Take your time—I'll be right here waiting for you when you get back!"
     $ persistent._mas_last_goodbye = datetime.datetime.now()
-    jump quit
+    return "quit"
 
 label tc_few_hours_return_check:
     $ store.truecolors_api.evaluate_few_hours_return()

@@ -204,7 +204,7 @@ init 20 python in truecolors_api:
     def get_macos_window_string():
         return _cached_mac_window
 
-init 30 python:
+init 6 python:
     if store.truecolors_api.is_supported_os() and store.truecolors_api.is_enabled("tc_mac_window_react"):
         for _lbl in ("tc_mac_react_vscode", "tc_mac_react_terminal", "tc_mac_react_github", "tc_mac_react_youtube"):
             addEvent(

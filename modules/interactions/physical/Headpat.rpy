@@ -35,19 +35,17 @@ init 20 python in truecolors_api:
         if gain_aff:
             store.persistent._tc_last_headpat_time = time.time()
 
-    def can_trigger_headpat():
+        def can_trigger_headpat():
         if not is_enabled("tc_headpat"):
             return False
         if _headpat_running:
             return False
-        # Require MAS to actually be in the idle room loop (not in dialogue, menus, or minigames)
-        if not getattr(store, "mas_in_idle", False):
+        if not getattr(getattr(store, "mas_globals", None), "in_idle_mode", False):
             return False
         if renpy.context()._menu or getattr(store, "main_menu", False):
             return False
         if renpy.get_screen("tc_checkers_screen") or renpy.get_screen("choice") or renpy.get_screen("say"):
             return False
-        # Prevent duplicate queue stacking in MASEventList
         if hasattr(store, "MASEventList"):
             if hasattr(store.MASEventList, "in_queue") and store.MASEventList.in_queue("tc_do_headpat"):
                 return False

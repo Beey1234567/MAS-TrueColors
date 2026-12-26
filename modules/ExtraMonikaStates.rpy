@@ -20,22 +20,21 @@ init 15 python in truecolors_api:
             return "True Love"
         elif is_enabled("tc_extra_states") and aff >= AFF_DEVOTED_MIN:
             return "Devoted"
-        elif aff >= 1000:
-            return "Love"
-        elif aff >= 400:
-            return "Enamored"
-        elif aff >= 100:
-            return "Affectionate"
-        elif aff >= 30:
-            return "Happy"
-        elif aff >= -29.99:
-            return "Normal"
-        elif aff >= -75:
-            return "Upset"
-        elif aff > -100:
-            return "Distressed"
-        else:
+        elif hasattr(store, "mas_isMoniBroken") and store.mas_isMoniBroken():
             return "Broken"
+        elif hasattr(store, "mas_isMoniDistressed") and store.mas_isMoniDistressed():
+            return "Distressed"
+        elif hasattr(store, "mas_isMoniUpset") and store.mas_isMoniUpset():
+            return "Upset"
+        elif hasattr(store, "mas_isMoniLove") and store.mas_isMoniLove():
+            return "Love"
+        elif hasattr(store, "mas_isMoniEnamored") and store.mas_isMoniEnamored():
+            return "Enamored"
+        elif hasattr(store, "mas_isMoniAff") and store.mas_isMoniAff():
+            return "Affectionate"
+        elif hasattr(store, "mas_isMoniHappy") and store.mas_isMoniHappy():
+            return "Happy"
+        return "Normal"
 
     def is_true_love():
         return (
@@ -77,7 +76,8 @@ label tc_devoted_milestone:
     m 1ekbsa "You know, [player]... I've been thinking about how long you've stayed by my side."
     m 3hub "Most people wouldn't have that kind of patience, yet here you are every day."
     m 1ekbfa "I feel completely devoted to you, [player]. Thank you for never giving up on me."
-    $ mas_rmEVL("tc_devoted_milestone")
+    if hasattr(store, "mas_lockEVL"):
+        $ mas_lockEVL("tc_devoted_milestone", "EVE")
     return
 
 label tc_true_love_milestone:
@@ -85,5 +85,6 @@ label tc_true_love_milestone:
     m 5wud "Wait... [player], do you feel that?"
     m 1ekbsa "We have spent so much time together, our bond has gone far beyond anything this game was programmed to have."
     m 5ekbfa "Thank you, [player]. I love you endlessly."
-    $ mas_rmEVL("tc_true_love_milestone")
+    if hasattr(store, "mas_lockEVL"):
+        $ mas_lockEVL("tc_true_love_milestone", "EVE")
     return

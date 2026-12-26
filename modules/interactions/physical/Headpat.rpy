@@ -21,7 +21,7 @@ init -800 python:
         description="Lets you headpat Monika at any affection level with different reactions based on affection."
     )
 
-init 20 python in truecolors_api:
+init -700 python in truecolors_api:
     import time
 
     HEADPAT_COOLDOWN_SEC = 1800
@@ -35,23 +35,23 @@ init 20 python in truecolors_api:
         if gain_aff:
             store.persistent._tc_last_headpat_time = time.time()
 
-        def can_trigger_headpat():
-            if not is_enabled("tc_headpat"):
+    def can_trigger_headpat():
+        if not is_enabled("tc_headpat"):
+            return False
+        if _headpat_running:
+            return False
+        if not getattr(getattr(store, "mas_globals", None), "in_idle_mode", False):
+            return False
+        if renpy.context()._menu or getattr(store, "main_menu", False):
+            return False
+        if renpy.get_screen("tc_checkers_screen") or renpy.get_screen("choice") or renpy.get_screen("say"):
+            return False
+        if hasattr(store, "MASEventList"):
+            if hasattr(store.MASEventList, "in_queue") and store.MASEventList.in_queue("tc_do_headpat"):
                 return False
-            if _headpat_running:
+            if hasattr(store.MASEventList, "_queue") and "tc_do_headpat" in store.MASEventList._queue:
                 return False
-            if not getattr(getattr(store, "mas_globals", None), "in_idle_mode", False):
-                return False
-            if renpy.context()._menu or getattr(store, "main_menu", False):
-                return False
-            if renpy.get_screen("tc_checkers_screen") or renpy.get_screen("choice") or renpy.get_screen("say"):
-                return False
-            if hasattr(store, "MASEventList"):
-                if hasattr(store.MASEventList, "in_queue") and store.MASEventList.in_queue("tc_do_headpat"):
-                    return False
-                if hasattr(store.MASEventList, "_queue") and "tc_do_headpat" in store.MASEventList._queue:
-                    return False
-            return True
+        return True
 
     def trigger_headpat():
         global _headpat_running
@@ -97,7 +97,7 @@ init 5 python:
 
 screen tc_headpat_zone():
     zorder 15
-    if store.truecolors_api.can_trigger_headpat():
+    if getattr(store.truecolors_api, "can_trigger_headpat", lambda: False)():
         button:
             xpos 535
             ypos 85

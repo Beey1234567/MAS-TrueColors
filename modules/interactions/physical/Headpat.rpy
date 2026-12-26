@@ -36,22 +36,22 @@ init 20 python in truecolors_api:
             store.persistent._tc_last_headpat_time = time.time()
 
         def can_trigger_headpat():
-        if not is_enabled("tc_headpat"):
-            return False
-        if _headpat_running:
-            return False
-        if not getattr(getattr(store, "mas_globals", None), "in_idle_mode", False):
-            return False
-        if renpy.context()._menu or getattr(store, "main_menu", False):
-            return False
-        if renpy.get_screen("tc_checkers_screen") or renpy.get_screen("choice") or renpy.get_screen("say"):
-            return False
-        if hasattr(store, "MASEventList"):
-            if hasattr(store.MASEventList, "in_queue") and store.MASEventList.in_queue("tc_do_headpat"):
+            if not is_enabled("tc_headpat"):
                 return False
-            if hasattr(store.MASEventList, "_queue") and "tc_do_headpat" in store.MASEventList._queue:
+            if _headpat_running:
                 return False
-        return True
+            if not getattr(getattr(store, "mas_globals", None), "in_idle_mode", False):
+                return False
+            if renpy.context()._menu or getattr(store, "main_menu", False):
+                return False
+            if renpy.get_screen("tc_checkers_screen") or renpy.get_screen("choice") or renpy.get_screen("say"):
+                return False
+            if hasattr(store, "MASEventList"):
+                if hasattr(store.MASEventList, "in_queue") and store.MASEventList.in_queue("tc_do_headpat"):
+                    return False
+                if hasattr(store.MASEventList, "_queue") and "tc_do_headpat" in store.MASEventList._queue:
+                    return False
+            return True
 
     def trigger_headpat():
         global _headpat_running

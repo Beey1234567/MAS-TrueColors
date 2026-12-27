@@ -68,7 +68,7 @@ init -700 python in truecolors_api:
             return store.truecolors_api.get_affection_state()
         if hasattr(store, "mas_isMoniBroken") and store.mas_isMoniBroken():
             return "Broken"
-        if hasattr(store, "mas_isMoniDistressed") and store.mas_isMoniDistressed():
+        if hasattr(store, "mas_isMoniDis") and store.mas_isMoniDis():
             return "Distressed"
         if hasattr(store, "mas_isMoniUpset") and store.mas_isMoniUpset():
             return "Upset"

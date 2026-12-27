@@ -22,7 +22,7 @@ init 15 python in truecolors_api:
             return "Devoted"
         elif hasattr(store, "mas_isMoniBroken") and store.mas_isMoniBroken():
             return "Broken"
-        elif hasattr(store, "mas_isMoniDistressed") and store.mas_isMoniDistressed():
+        elif hasattr(store, "mas_isMoniDis") and store.mas_isMoniDis():
             return "Distressed"
         elif hasattr(store, "mas_isMoniUpset") and store.mas_isMoniUpset():
             return "Upset"

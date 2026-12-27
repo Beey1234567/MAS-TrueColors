@@ -47,8 +47,8 @@ init -900 python in truecolors_api:
         return get_affection_value() <= -100
 
     def is_low_affection():
-        if hasattr(store, "mas_isMoniDistressed"):
-            return store.mas_isMoniDistressed()
+        if hasattr(store, "mas_isMoniDis"):
+            return store.mas_isMoniDis()
         if hasattr(store, "mas_isMoniUpset"):
             return store.mas_isMoniUpset()
         return get_affection_value() < -29

@@ -8,18 +8,14 @@ on:
 
 jobs:
   validate-rpy:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ macos-latest, windows-latest ]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
@@ -57,6 +53,9 @@ jobs:
                   if re.search(r"\bopen\s*\([^)]*encoding\s*=", line) and "io.open" not in line:
                       errors.append(f"{path}:{idx}: open(..., encoding=...) is Python 3+ only (use io.open)")
 
+                  if re.search(r"\bsuper\s*\(\s*\)", line):
+                      errors.append(f"{path}:{idx}: Zero-arg super() is Python 3+ only (use super(ClassName, self))")
+
                   for m_def in re.finditer(r"^\s*default\s+persistent\.(_tc_[A-Za-z0-9_]+)\s*=", line):
                       declared_persistent.add(m_def.group(1))
 
@@ -75,7 +74,7 @@ jobs:
 
               i = 0
               while i < len(lines):
-                  m = re.match(r"^(\s*)init(?:\s+-?\d+)?\s+python(?:\s+in\s+[A-Za-z_][A-Za-z0-9_]*)?\s*:\s*$", lines[i])
+                  m = re.match(r"^(\s*)(?:init(?:\s+-?\d+)?\s+)?python(?:\s+in\s+[A-Za-z_][A-Za-z0-9_]*)?\s*:\s*$", lines[i])
                   if m:
                       base_indent = len(m.group(1))
                       block_lines = []
@@ -96,18 +95,22 @@ jobs:
                       try:
                           tree = ast.parse(code, filename=str(path))
                           for node in ast.walk(tree):
+                              err_line = start_line + getattr(node, "lineno", 1) - 1
                               if isinstance(node, ast.JoinedStr):
-                                  err_line = start_line + getattr(node, "lineno", 1) - 1
-                                  errors.append(f"{path}:{err_line}: f-string found (use .format() for Python 2.7 compatibility)")
+                                  errors.append(f"{path}:{err_line}: f-string found (use .format() for Python 2.7)")
+                              elif isinstance(node, ast.NamedExpr):
+                                  errors.append(f"{path}:{err_line}: Walrus operator (:=) is Python 3.8+ only")
                               elif isinstance(node, (ast.AnnAssign, ast.arg)) and getattr(node, "annotation", None) is not None:
-                                  err_line = start_line + getattr(node, "lineno", 1) - 1
                                   errors.append(f"{path}:{err_line}: Type annotation found (not supported in Python 2.7)")
                               elif isinstance(node, (ast.Nonlocal, ast.AsyncFunctionDef, ast.AsyncFor, ast.AsyncWith, ast.Await, ast.YieldFrom)):
-                                  err_line = start_line + getattr(node, "lineno", 1) - 1
                                   errors.append(f"{path}:{err_line}: {type(node).__name__} is Python 3+ only")
+                              elif isinstance(node, ast.FunctionDef) and node.args.kwonlyargs:
+                                  errors.append(f"{path}:{err_line}: Keyword-only arguments are Python 3+ only")
+                              elif isinstance(node, ast.Dict) and None in node.keys:
+                                  errors.append(f"{path}:{err_line}: Dict unpacking (**d) inside dict literal is Python 3.5+ only")
                       except SyntaxError as exc:
                           err_line = start_line + (exc.lineno or 1) - 1
-                          errors.append(f"{path}:{err_line}: Python SyntaxError in init block: {exc.msg}")
+                          errors.append(f"{path}:{err_line}: Python SyntaxError in python block: {exc.msg}")
                   else:
                       i += 1
 

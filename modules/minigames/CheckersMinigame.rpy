@@ -514,7 +514,7 @@ label tc_checkers_tampered:
 
         "I don't know":
             if store.persistent._tc_checkers_tamper_count > 100:
-                $ mas_loseAffection(1000)
+                $ mas_loseAffection(20)
                 m 2duc "..."
                 m 1dktsc "Why would you cheat and lie?"
                 m 2dktsc "I can't trust you with checkers, [player]."

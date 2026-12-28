@@ -1,0 +1,121 @@
+name: Handle Duplicates
+
+on:
+  issues:
+    types: [opened, labeled]
+  pull_request_target:
+    types: [opened, labeled]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  # Job 1: Auto-detect exact or similar titles when opened
+  detect-similar:
+    if: github.event.action == 'opened'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for duplicate titles
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const isPR = Boolean(context.payload.pull_request);
+            const current = isPR ? context.payload.pull_request : context.payload.issue;
+            const currentTitle = current.title.toLowerCase().trim();
+
+            // Fetch recent open issues & PRs (GitHub's issues API returns both)
+            const { data: items } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 100
+            });
+
+            // Helper: Word overlap similarity (Jaccard index)
+            const getWords = (str) => new Set(str.replace(/[^\w\s]/g, '').split(/\s+/).filter(w => w.length > 2));
+            const currentWords = getWords(currentTitle);
+
+            let exactMatch = null;
+            let similarMatch = null;
+
+            for (const item of items) {
+              if (item.number === current.number) continue;
+              // Ensure we only compare PRs to PRs, and Issues to Issues
+              if (Boolean(item.pull_request) !== isPR) continue;
+
+              const itemTitle = item.title.toLowerCase().trim();
+
+              if (itemTitle === currentTitle) {
+                exactMatch = item;
+                break;
+              }
+
+              const itemWords = getWords(itemTitle);
+              if (currentWords.size > 0 && itemWords.size > 0) {
+                const intersection = [...currentWords].filter(w => itemWords.has(w)).length;
+                const union = new Set([...currentWords, ...itemWords]).size;
+                const similarity = intersection / union;
+
+                // 0.75 = 75% word overlap threshold
+                if (similarity >= 0.75) {
+                  similarMatch = item;
+                }
+              }
+            }
+
+            if (exactMatch) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: current.number,
+                body: `Closing automatically because this has the exact same title as #${exactMatch.number}.`
+              });
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: current.number,
+                state: 'closed',
+                state_reason: 'not_planned'
+              });
+            } else if (similarMatch) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: current.number,
+                body: `This looks very similar to #${similarMatch.number}. A maintainer will review if this is a duplicate.`
+              });
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: current.number,
+                labels: ['possible-duplicate']
+              });
+            }
+
+  # Job 2: Close immediately when a maintainer adds the 'duplicate' label
+  close-on-label:
+    if: github.event.action == 'labeled' && github.event.label.name == 'duplicate'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comment and close duplicate
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const isPR = Boolean(context.payload.pull_request);
+            const number = isPR ? context.payload.pull_request.number : context.payload.issue.number;
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: number,
+              body: 'Closing this as a duplicate. Please follow the original thread for updates.'
+            });
+
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: number,
+              state: 'closed',
+              state_reason: 'not_planned'
+            });

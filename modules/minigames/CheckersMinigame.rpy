@@ -5,6 +5,7 @@ default persistent._tc_checkers_tamper_count = 0
 default persistent._tc_checkers_wins = 0
 default persistent._tc_checkers_losses = 0
 default persistent._tc_checkers_draws = 0
+default persistent._tc_checkers_ban = False
 
 init -800 python:
     store.truecolors_api.register_module(
@@ -331,6 +332,8 @@ init 20 python in truecolors_api:
     checkers_engine = CheckersEngine()
 
     def is_checkers_unlocked():
+        if store.persistent._tc_checkers_ban:
+            return False
         if not is_enabled("tc_checkers_minigame"):
             return False
         if getattr(store.persistent, "_mas_game_chess_unlocked", False):
@@ -429,6 +432,10 @@ init 5 python:
         )
 
 label tc_minigame_checkers_start:
+    if store.persistent._tc_checkers_ban:
+        $ mas_loseAffection(5)
+        m 2dkttc "I can't trust you with checkers, [player]."
+        return
     if mas_isMoniBroken():
         $ mas_loseAffection(1)
         m 2duc "..."
@@ -506,7 +513,14 @@ label tc_checkers_tampered:
                 m 1eka "Let's reset the board and play properly next time, okay?"
 
         "I don't know":
-            if store.persistent._tc_checkers_tamper_count > 1:
+            if store.persistent._tc_checkers_tamper_count > 100:
+                $ mas_loseAffection(1000)
+                m 2duc "..."
+                m 1dktsc "Why would you cheat and lie?"
+                m 2dktsc "I can't trust you with checkers, [player]."
+                $ persistent._tc_checkers_ban = True
+
+            elif store.persistent._tc_checkers_tamper_count > 1:
                 $ mas_loseAffection(3)
                 m 2tfc "Come on, [player]... this isn't the first time the board magically rearranged itself."
                 m 2dkc "You don't have to pretend—it hurts a little when you aren't honest with me."

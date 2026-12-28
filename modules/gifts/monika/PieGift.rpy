@@ -16,7 +16,6 @@ image tc_gift_apple_pie = "Submods/MAS-TrueColors/assets/ApplePie.png"
 
 init 5 python:
     if store.truecolors_api.is_enabled("tc_monika_pie_gift"):
-        # 1. Monika asks your favorite pie (can repeat so you can update your answer)
         addEvent(
             Event(
                 persistent.event_database,
@@ -26,7 +25,6 @@ init 5 python:
             )
         )
 
-        # 2. Monika surprises you with your favorite pie once asked & at Enamored+
         if not persistent._tc_monika_gave_pie:
             addEvent(
                 Event(

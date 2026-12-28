@@ -33,8 +33,8 @@ The most expansive mod for **monika: afterstory**
 
 ### Gifts
 
-- Cookie gift
-- Corn gift
+- Cookie gift (lowercase)
+- Corn gift (lowercase)
 
 ## How to install
 

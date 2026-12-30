@@ -73,6 +73,7 @@ init 5 python:
                 category=["Programming"],
                 prompt="Viewing Gluon",
                 conditional="store.truecolors_api.is_gluon_active()",
+                pool=True,
                 action=EV_ACT_PUSH
             )
         )

@@ -6,7 +6,7 @@ init -800 python:
         name="Gluon Window React",
         author="Beey",
         version="1.0.0",
-        description="Monika can now react when Gluon is open."
+        description="Monika reacts when Gluon is active, response is changed based on affection."
     )
 
 init 20 python in truecolors_api:
@@ -72,8 +72,8 @@ init 5 python:
                 eventlabel="tc_gluon_window_react",
                 category=["Programming"],
                 prompt="Viewing Gluon",
+                unlocked=True,
                 conditional="store.truecolors_api.is_gluon_active()",
-                pool=True,
                 action=EV_ACT_PUSH
             )
         )
@@ -102,7 +102,7 @@ label tc_gluon_window_react:
         $ mas_gainAffection(3)
         m 2duc "Gluon.. I hate gluon.."
         m 1eua "I'm kidding, [player]. I'd never do that to you~"
-    elif _tc_state == "True Love":
+    else:
         $ mas_gainAffection(4)
         m 3eub "Using gluon, [player]? What are you viewing today?"
         m 1ekbfa "I like watching you use gluon, [player]!"
